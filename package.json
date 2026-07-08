@@ -1,0 +1,18 @@
+{
+    "name": "bol-split-testing",
+    "version": "1.0.0",
+    "description": "A/B split testing tool to randomly route visitors between the WordPress homepage and the payments app, tracking results.",
+    "private": true,
+    "author": "George Stephanis / Big Orange Lab",
+    "license": "GPL-2.0-or-later",
+    "scripts": {
+        "lint:js": "wp-scripts lint-js assets/js",
+        "lint:css": "wp-scripts lint-style assets/css",
+        "lint": "npm run lint:js && npm run lint:css",
+        "format": "wp-scripts format assets"
+    },
+    "devDependencies": {
+        "@wordpress/scripts": "^30.0.0",
+        "typescript": "^5.4.0"
+    }
+}

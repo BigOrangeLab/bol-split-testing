@@ -1,0 +1,79 @@
+.bol-split-testing-wrap h1 {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	color: #2a2622;
+}
+
+.bol-split-testing-wrap h1 img {
+	height: 40px;
+	width: auto;
+}
+
+.bol-split-testing-wrap h2 {
+	color: #2a2622;
+}
+
+.bol-split-testing-wrap .bol-box {
+	border-color: #fde4d2 !important;
+}
+
+.bol-split-testing-wrap .button-primary {
+	background: #f4793a;
+	border-color: #d65a1f;
+	box-shadow: none;
+	text-shadow: none;
+}
+
+.bol-split-testing-wrap .button-primary:hover,
+.bol-split-testing-wrap .button-primary:focus {
+	background: #d65a1f;
+	border-color: #d65a1f;
+}
+
+.bol-split-testing-wrap .bol-recommended {
+	color: #d65a1f;
+}
+
+.bol-split-testing-wrap .bol-percentage-control {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.bol-split-testing-wrap .bol-range {
+	flex: 1;
+	max-width: 320px;
+	accent-color: #f4793a;
+}
+
+.bol-split-testing-wrap #bol-percentage-number {
+	text-align: right;
+}
+
+.bol-split-testing-wrap .bol-cal-day {
+	flex: 1;
+	text-align: center;
+	font-size: 11px;
+}
+
+.bol-split-testing-wrap .bol-cal-day-label {
+	margin-bottom: 4px;
+	color: #2a2622;
+	font-weight: 600;
+}
+
+.bol-split-testing-wrap .bol-cal-track {
+	position: relative;
+	height: 160px;
+	background: #faf8f5;
+	border: 1px solid #fde4d2;
+	border-radius: 3px;
+}
+
+.bol-split-testing-wrap .bol-cal-active {
+	position: absolute;
+	left: 0;
+	right: 0;
+	background: #f4793a;
+}

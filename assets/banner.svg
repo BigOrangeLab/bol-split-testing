@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1544" height="500" viewBox="0 0 1544 500" font-family="Poppins, &#39;Segoe UI&#39;, sans-serif">
+  <rect x="0" y="0" width="1544" height="500" fill="#FAF8F5"></rect>
+
+  
+  <g transform="translate(93, 168)">
+    <rect x="0" y="0" width="150" height="150" rx="34" fill="#2A2622"></rect>
+    <circle cx="37.5" cy="75" r="11" fill="#ffffff"></circle>
+    <path d="M 47 75 C 78 75, 78 37, 113 37" stroke="#F4793A" stroke-width="6.3" fill="none" stroke-linecap="round"></path>
+    <path d="M 47 75 C 78 75, 78 113, 113 113" stroke="#ffffff" stroke-width="6.3" fill="none" stroke-linecap="round" opacity="0.55"></path>
+    <circle cx="115.6" cy="37" r="9.4" fill="#F4793A"></circle>
+    <circle cx="115.6" cy="113" r="9.4" fill="#ffffff" opacity="0.85"></circle>
+  </g>
+
+  <text x="270" y="245" font-size="70" font-weight="800" fill="#2A2622">BOL Split Testing</text>
+  <text x="272" y="285" font-size="33" font-weight="500" fill="#8a8378">Easy, lightweight split testing for WordPress</text>
+
+  
+  <g transform="translate(1130, 130)" opacity="0.9">
+    <circle cx="60" cy="120" r="13" fill="#2A2622" opacity="0.5"></circle>
+    <path d="M 73 120 C 150 120, 150 40, 240 40" stroke="#F4793A" stroke-width="7" fill="none" stroke-linecap="round"></path>
+    <path d="M 73 120 C 150 120, 150 200, 240 200" stroke="#2A2622" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.35"></path>
+    <circle cx="246" cy="40" r="12" fill="#F4793A"></circle>
+    <circle cx="246" cy="200" r="12" fill="#2A2622" opacity="0.5"></circle>
+  </g>
+</svg>

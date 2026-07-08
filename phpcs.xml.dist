@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<ruleset name="BOL Split Testing">
+    <description>WordPress Coding Standards for BOL Split Testing.</description>
+
+    <file>.</file>
+    <exclude-pattern>/vendor/*</exclude-pattern>
+    <exclude-pattern>/node_modules/*</exclude-pattern>
+    <exclude-pattern>/assets/*</exclude-pattern>
+
+    <arg value="sp"/>
+    <arg name="basepath" value="."/>
+    <arg name="colors"/>
+    <arg name="extensions" value="php"/>
+
+    <config name="testVersion" value="7.0-"/>
+    <rule ref="PHPCompatibilityWP"/>
+
+    <rule ref="WordPress">
+        <exclude name="WordPress.Files.FileName"/>
+    </rule>
+
+    <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+        <properties>
+            <property name="prefixes" type="array">
+                <element value="bol_"/>
+            </property>
+        </properties>
+    </rule>
+</ruleset>
