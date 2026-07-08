@@ -4,6 +4,8 @@
 
 A single-file WordPress plugin that A/B tests the site homepage against an external payments app, splitting visitors by a configurable percentage and tracking display/redirect counts.
 
+[**Try it live in WordPress Playground →**](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/BigOrangeLab/bol-split-testing/trunk/.github/blueprint.json) — no install required, spins up a disposable WordPress site with the plugin active.
+
 ## Branding
 
 | Hex | Usage |
@@ -119,3 +121,5 @@ Two routes back the JS hybrid method (both public, since they're called from ano
 ## Development
 
 Single-file plugin (`bol-split-testing.php`), no build step, no dependencies. See `CLAUDE.md` for architecture notes when working on this codebase with an AI coding assistant.
+
+Fully translatable — text domain `bol-split-testing`, translations loaded from `languages/`. Run `composer run i18n` to regenerate `languages/bol-split-testing.pot` after adding or changing user-facing strings.

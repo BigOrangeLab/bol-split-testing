@@ -63,6 +63,17 @@ The "Enable Split Test" control is 3 radio buttons (`bol_status`). Selecting "Co
 
 `bol_admin_bar_menu()` (hooked to `admin_bar_menu`, priority 100) adds a toolbar item on the front-end homepage for Editor-or-above users, since they're bypassed from the test itself (via `bol_is_privileged_user()`) and would otherwise have no visibility into what percentage of regular visitors are being redirected. It only renders when `bol_is_test_active()` is true; the node's title shows the current `bol_percentage`, and its link opens `bol_target_url` directly in a new tab so staff can preview the payments app without needing the bypass query param.
 
+## Internationalization
+
+Text domain is `bol-split-testing` (matches the admin menu/page slug, not the `bol_` function prefix or the `payit-landing-split-test` directory name) with `Domain Path: /languages`; `bol_load_textdomain()` (hooked to `init`) calls `load_plugin_textdomain()` against the plugin's own `languages/` folder.
+
+- Every user-facing PHP string in `bol_settings_page()`, `bol_register_menu()`, and `bol_admin_bar_menu()` is wrapped (`__()`/`_e()`/`esc_html__()`/`esc_html_e()`/`esc_attr__()`/`esc_attr_e()`), with `/* translators: */` comments above any `sprintf()` with placeholders (e.g. the admin bar's percentage, the schedule section's timezone label).
+- `assets/js/frontend.js` has no user-visible copy (redirects are silent) and needs no translation handling.
+- `assets/js/admin.js` has one string with runtime-interpolated values (the timezone-mismatch notice) that a localized static map can't cover, so it's handled via WordPress's core `wp-i18n` script: `bol_admin_enqueue_scripts()` adds `wp-i18n` as a script dependency and calls `wp_set_script_translations( 'bol-split-testing-admin', 'bol-split-testing', plugin_dir_path( BOL_ST_FILE ) . 'languages' )`; `admin.js` destructures `const { __, sprintf } = wp.i18n;` and uses them directly (no build step required — `wp-i18n` is a core-registered global, not a bundled import).
+- Everything else JS-side that's translatable (day-of-week abbreviations for the weekly calendar preview) is translated once in PHP and passed down via the existing `wp_localize_script( 'bol-split-testing-admin', 'bolAdminData', ... )` call as `bolAdminData.dayLabels` — reusing the same localization mechanism already in place rather than introducing a second one.
+- `phpcs.xml.dist` pins `WordPress.WP.I18n`'s `text_domain` property to `bol-split-testing`, so PHPCS flags any string using the wrong or missing domain.
+- Regenerate `languages/bol-split-testing.pot` with `composer run i18n` (wraps `wp i18n make-pot . languages/bol-split-testing.pot --domain=bol-split-testing`) after adding or changing translatable strings.
+
 ## Working in this file
 
 - `composer.json`/`phpcs.xml.dist` wire up PHPCS + WPCS + PHPCompatibilityWP; run `composer run lint` before declaring a PHP change done.

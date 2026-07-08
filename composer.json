@@ -25,6 +25,7 @@
     },
     "scripts": {
         "lint": "phpcs",
-        "lint:fix": "phpcbf"
+        "lint:fix": "phpcbf",
+        "i18n": "wp i18n make-pot . languages/bol-split-testing.pot --domain=bol-split-testing"
     }
 }

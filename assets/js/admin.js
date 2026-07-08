@@ -2,6 +2,8 @@
 ( function () {
 	'use strict';
 
+	const { __, sprintf } = wp.i18n;
+
 	const range = document.getElementById( 'bol_percentage_range' );
 	const number = document.getElementById( 'bol-percentage-number' );
 
@@ -21,6 +23,8 @@
 
 	const siteTz =
 		( typeof bolAdminData !== 'undefined' && bolAdminData.siteTz ) || '';
+	const dayLabels =
+		( typeof bolAdminData !== 'undefined' && bolAdminData.dayLabels ) || {};
 	const dayKeys = [ 'sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat' ];
 
 	const statusRadios = document.querySelectorAll(
@@ -52,12 +56,15 @@
 		try {
 			const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 			if ( siteTz && browserTz && browserTz !== siteTz ) {
-				tzNotice.textContent =
-					'Your browser is in ' +
-					browserTz +
-					"; schedule times above are evaluated in the site's timezone, " +
-					siteTz +
-					'.';
+				tzNotice.textContent = sprintf(
+					/* translators: %1$s: admin's browser timezone, %2$s: site's configured timezone */
+					__(
+						"Your browser is in %1$s; schedule times above are evaluated in the site's timezone, %2$s.",
+						'bol-split-testing'
+					),
+					browserTz,
+					siteTz
+				);
 				tzNotice.style.display = '';
 			}
 		} catch ( e ) {
@@ -97,7 +104,9 @@
 
 			const label = document.createElement( 'div' );
 			label.className = 'bol-cal-day-label';
-			label.textContent = day.charAt( 0 ).toUpperCase() + day.slice( 1 );
+			label.textContent =
+				dayLabels[ day ] ||
+				day.charAt( 0 ).toUpperCase() + day.slice( 1 );
 			col.appendChild( label );
 
 			const track = document.createElement( 'div' );

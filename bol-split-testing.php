@@ -5,6 +5,8 @@
  * Version: 1.0.0
  * Author: George Stephanis / Big Orange Lab
  * License: GPL2
+ * Text Domain: bol-split-testing
+ * Domain Path: /languages
  *
  * @package BOL_Split_Testing
  */
@@ -16,6 +18,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'BOL_ST_VERSION', '1.0.0' );
 define( 'BOL_ST_FILE', __FILE__ );
+
+/**
+ * Load translations from the plugin's own /languages directory.
+ */
+function bol_load_textdomain() {
+	load_plugin_textdomain( 'bol-split-testing', false, dirname( plugin_basename( BOL_ST_FILE ) ) . '/languages' );
+}
+add_action( 'init', 'bol_load_textdomain' );
 
 /**
  * Helper function to detect if the current request is from a search bot.
@@ -419,14 +429,14 @@ function bol_settings_page() {
 		update_option( 'bol_bypass_param', $bypass_param );
 		update_option( 'bol_exclude_contributors', $exclude_contributors );
 
-		echo '<div class="notice notice-success is-dismissible"><p>Settings saved successfully.</p></div>';
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved successfully.', 'bol-split-testing' ) . '</p></div>';
 	}
 
 	// Reset Statistics.
 	if ( isset( $_POST['bol_reset_stats'] ) && check_admin_referer( 'bol_settings_nonce', 'bol_nonce' ) ) {
 		update_option( 'bol_count_displays', 0 );
 		update_option( 'bol_count_redirects', 0 );
-		echo '<div class="notice notice-warning is-dismissible"><p>Statistics have been reset.</p></div>';
+		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'Statistics have been reset.', 'bol-split-testing' ) . '</p></div>';
 	}
 
 	// Retrieve active values.
@@ -447,13 +457,13 @@ function bol_settings_page() {
 	$tz_now     = new DateTime( 'now', $tz );
 	$tz_label   = $tz->getName() . ' (UTC' . $tz_now->format( 'P' ) . ')';
 	$day_labels = array(
-		'sun' => 'Sun',
-		'mon' => 'Mon',
-		'tue' => 'Tue',
-		'wed' => 'Wed',
-		'thu' => 'Thu',
-		'fri' => 'Fri',
-		'sat' => 'Sat',
+		'sun' => __( 'Sun', 'bol-split-testing' ),
+		'mon' => __( 'Mon', 'bol-split-testing' ),
+		'tue' => __( 'Tue', 'bol-split-testing' ),
+		'wed' => __( 'Wed', 'bol-split-testing' ),
+		'thu' => __( 'Thu', 'bol-split-testing' ),
+		'fri' => __( 'Fri', 'bol-split-testing' ),
+		'sat' => __( 'Sat', 'bol-split-testing' ),
 	);
 
 	$displays  = (int) get_option( 'bol_count_displays', 0 );
@@ -466,58 +476,63 @@ function bol_settings_page() {
 	$logo_url = plugins_url( 'assets/logo-lockup.svg', __FILE__ );
 	?>
 	<div class="wrap bol-split-testing-wrap">
-		<h1><img src="<?php echo esc_url( $logo_url ); ?>" alt="BOL Split Testing" /></h1>
-		<p>Configure the random landing redirect split test and view visitor routing statistics.</p>
+		<h1><img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php esc_attr_e( 'BOL Split Testing', 'bol-split-testing' ); ?>" /></h1>
+		<p><?php esc_html_e( 'Configure the random landing redirect split test and view visitor routing statistics.', 'bol-split-testing' ); ?></p>
 
 		<div style="display: flex; gap: 20px; margin-top: 20px; flex-wrap: wrap;">
 			<!-- Settings Form Box -->
 			<div class="bol-box" style="flex: 2; min-width: 300px; background: #fff; padding: 20px; border: 1px solid #ccd0d4; border-radius: 4px; box-shadow: 0 1px 1px rgba(0,0,0,.04);">
-				<h2>Configuration</h2>
+				<h2><?php esc_html_e( 'Configuration', 'bol-split-testing' ); ?></h2>
 				<form method="post" action="">
 					<?php wp_nonce_field( 'bol_settings_nonce', 'bol_nonce' ); ?>
-					
+
 					<table class="form-table">
 						<tr valign="top">
-							<th scope="row">Enable Split Test</th>
+							<th scope="row"><?php esc_html_e( 'Enable Split Test', 'bol-split-testing' ); ?></th>
 							<td>
 								<fieldset id="bol-status-fieldset">
 									<label>
 										<input type="radio" name="bol_status" value="disabled" <?php checked( 'disabled', $status ); ?> />
-										Disabled
+										<?php esc_html_e( 'Disabled', 'bol-split-testing' ); ?>
 									</label><br />
 									<label>
 										<input type="radio" name="bol_status" value="enabled" <?php checked( 'enabled', $status ); ?> />
-										Enabled
+										<?php esc_html_e( 'Enabled', 'bol-split-testing' ); ?>
 									</label><br />
 									<label>
 										<input type="radio" name="bol_status" value="conditional" <?php checked( 'conditional', $status ); ?> />
-										Conditionally Enabled
+										<?php esc_html_e( 'Conditionally Enabled', 'bol-split-testing' ); ?>
 									</label>
 								</fieldset>
 							</td>
 						</tr>
 						<tr valign="top" id="bol-schedule-row" style="<?php echo 'conditional' === $status ? '' : 'display:none;'; ?>">
-							<th scope="row">Schedule</th>
+							<th scope="row"><?php esc_html_e( 'Schedule', 'bol-split-testing' ); ?></th>
 							<td>
-								<p class="description">Times below are evaluated in the site's configured timezone: <strong><?php echo esc_html( $tz_label ); ?></strong>.</p>
+								<p class="description">
+									<?php
+									/* translators: %s: site timezone label, e.g. "America/Denver (UTC-06:00)" */
+									echo wp_kses_post( sprintf( esc_html__( "Times below are evaluated in the site's configured timezone: %s.", 'bol-split-testing' ), '<strong>' . esc_html( $tz_label ) . '</strong>' ) );
+									?>
+								</p>
 								<p class="description" id="bol-tz-mismatch-notice" style="display:none; color:#D65A1F;"></p>
 
 								<table style="border-collapse: collapse; margin-bottom: 12px;">
 									<tr>
-										<td style="padding: 4px 8px 4px 0;"><label for="bol_schedule_start">Start Date / Time</label></td>
+										<td style="padding: 4px 8px 4px 0;"><label for="bol_schedule_start"><?php esc_html_e( 'Start Date / Time', 'bol-split-testing' ); ?></label></td>
 										<td style="padding: 4px 0;">
 											<input type="datetime-local" id="bol_schedule_start" name="bol_schedule_start" value="<?php echo esc_attr( $schedule_start ); ?>" />
 										</td>
 									</tr>
 									<tr>
-										<td style="padding: 4px 8px 4px 0;"><label for="bol_schedule_end">End Date / Time</label></td>
+										<td style="padding: 4px 8px 4px 0;"><label for="bol_schedule_end"><?php esc_html_e( 'End Date / Time', 'bol-split-testing' ); ?></label></td>
 										<td style="padding: 4px 0;">
 											<input type="datetime-local" id="bol_schedule_end" name="bol_schedule_end" value="<?php echo esc_attr( $schedule_end ); ?>" />
 										</td>
 									</tr>
 								</table>
 
-								<p><strong>Active Days of the Week</strong></p>
+								<p><strong><?php esc_html_e( 'Active Days of the Week', 'bol-split-testing' ); ?></strong></p>
 								<p>
 									<?php foreach ( $day_labels as $day_key => $day_label ) : ?>
 										<label style="margin-right: 12px; display: inline-block;">
@@ -527,27 +542,27 @@ function bol_settings_page() {
 									<?php endforeach; ?>
 								</p>
 
-								<p><strong>Active Times of Day</strong></p>
+								<p><strong><?php esc_html_e( 'Active Times of Day', 'bol-split-testing' ); ?></strong></p>
 								<p>
 									<input type="time" id="bol_schedule_time_start" name="bol_schedule_time_start" value="<?php echo esc_attr( $schedule_time_start ); ?>" />
-									to
+									<?php esc_html_e( 'to', 'bol-split-testing' ); ?>
 									<input type="time" id="bol_schedule_time_end" name="bol_schedule_time_end" value="<?php echo esc_attr( $schedule_time_end ); ?>" />
-									<span class="description">(a start time later than the end time is treated as spanning midnight)</span>
+									<span class="description"><?php esc_html_e( '(a start time later than the end time is treated as spanning midnight)', 'bol-split-testing' ); ?></span>
 								</p>
 
-								<p><strong>Weekly Preview</strong></p>
+								<p><strong><?php esc_html_e( 'Weekly Preview', 'bol-split-testing' ); ?></strong></p>
 								<div id="bol-calendar" style="display: flex; gap: 4px; max-width: 560px;"></div>
 							</td>
 						</tr>
 						<tr valign="top">
-							<th scope="row">Redirect Target URL</th>
+							<th scope="row"><?php esc_html_e( 'Redirect Target URL', 'bol-split-testing' ); ?></th>
 							<td>
 								<input type="url" name="bol_target_url" value="<?php echo esc_url( $target_url ); ?>" class="regular-text" placeholder="https://payments.example.com" required />
-								<p class="description">Target payments destination page (Group B redirect landing spot).</p>
+								<p class="description"><?php esc_html_e( 'Target payments destination page (Group B redirect landing spot).', 'bol-split-testing' ); ?></p>
 							</td>
 						</tr>
 						<tr valign="top">
-							<th scope="row">Redirect Split Percentage</th>
+							<th scope="row"><?php esc_html_e( 'Redirect Split Percentage', 'bol-split-testing' ); ?></th>
 							<td>
 								<div class="bol-percentage-control">
 									<input type="range" id="bol_percentage_range" min="0" max="100" step="1" value="<?php echo esc_attr( $percentage ); ?>" list="bol_percentage_ticks" class="bol-range" />
@@ -558,52 +573,68 @@ function bol_settings_page() {
 									</datalist>
 									<input type="number" name="bol_percentage" id="bol-percentage-number" value="<?php echo esc_attr( $percentage ); ?>" min="0" max="100" step="1" class="small-text" required /> %
 								</div>
-								<p class="description">Percentage of visitors redirected to the payments target URL (Group B). Drag the slider or type a value in 1% increments (e.g. 50 for a 50/50 split).</p>
+								<p class="description"><?php esc_html_e( 'Percentage of visitors redirected to the payments target URL (Group B). Drag the slider or type a value in 1% increments (e.g. 50 for a 50/50 split).', 'bol-split-testing' ); ?></p>
 							</td>
 						</tr>
 						<tr valign="top">
-							<th scope="row">Routing Method</th>
+							<th scope="row"><?php esc_html_e( 'Routing Method', 'bol-split-testing' ); ?></th>
 							<td>
 								<fieldset>
 									<label>
 										<input type="radio" name="bol_method" value="js_hybrid" <?php checked( 'js_hybrid', $method ); ?> />
-										<strong>Client-side (JS Hybrid) - <em class="bol-recommended">Recommended</em></strong>
+										<strong>
+											<?php esc_html_e( 'Client-side (JS Hybrid) -', 'bol-split-testing' ); ?>
+											<em class="bol-recommended"><?php esc_html_e( 'Recommended', 'bol-split-testing' ); ?></em>
+										</strong>
 									</label><br />
 									<span class="description" style="margin-left: 20px; display: inline-block; margin-bottom: 12px; max-width: 500px;">
-										Executes inline in the browser `<head>` immediately. Fully compatible with WP Engine server-side page caching. Bypasses database connection for returning visitors.
+										<?php esc_html_e( 'Executes inline in the browser `<head>` immediately. Fully compatible with WP Engine server-side page caching. Bypasses database connection for returning visitors.', 'bol-split-testing' ); ?>
 									</span><br />
-									
+
 									<label>
 										<input type="radio" name="bol_method" value="php" <?php checked( 'php', $method ); ?> />
-										<strong>Server-side (PHP)</strong>
+										<strong><?php esc_html_e( 'Server-side (PHP)', 'bol-split-testing' ); ?></strong>
 									</label><br />
 									<span class="description" style="margin-left: 20px; display: inline-block; max-width: 500px;">
-										Checks routing at the PHP layer. <strong>Requires requesting a WP Engine cache exclusion rule for the homepage <code>/</code></strong>, otherwise caching will deliver stale redirect actions.
+										<?php
+										echo wp_kses_post(
+											sprintf(
+												/* translators: %s: literal homepage path "/" wrapped in <code> */
+												esc_html__( 'Checks routing at the PHP layer. Requires requesting a WP Engine cache exclusion rule for the homepage %s, otherwise caching will deliver stale redirect actions.', 'bol-split-testing' ),
+												'<code>/</code>'
+											)
+										);
+										?>
 									</span>
 								</fieldset>
 							</td>
 						</tr>
 						<tr valign="top">
-							<th scope="row">Bypass Query Parameter</th>
+							<th scope="row"><?php esc_html_e( 'Bypass Query Parameter', 'bol-split-testing' ); ?></th>
 							<td>
 								<input type="text" name="bol_bypass_param" value="<?php echo esc_attr( $bypass_param ); ?>" class="regular-text" required />
-								<p class="description">Query param key to bypass redirection and test the homepage (e.g. lets you access <code><?php echo esc_html( add_query_arg( $bypass_param, '1', home_url( '/' ) ) ); ?></code>).</p>
+								<p class="description">
+									<?php
+									/* translators: %s: example URL with the bypass query parameter applied */
+									echo wp_kses_post( sprintf( esc_html__( 'Query param key to bypass redirection and test the homepage (e.g. lets you access %s).', 'bol-split-testing' ), '<code>' . esc_html( add_query_arg( $bypass_param, '1', home_url( '/' ) ) ) . '</code>' ) );
+									?>
+								</p>
 							</td>
 						</tr>
 						<tr valign="top">
-							<th scope="row">Exclude Logged-In Users</th>
+							<th scope="row"><?php esc_html_e( 'Exclude Logged-In Users', 'bol-split-testing' ); ?></th>
 							<td>
 								<label>
 									<input type="checkbox" name="bol_exclude_contributors" value="1" <?php checked( true, (bool) $exclude_contributors ); ?> />
-									Also exclude Contributors and Authors (not just Editors and above) from the split test
+									<?php esc_html_e( 'Also exclude Contributors and Authors (not just Editors and above) from the split test', 'bol-split-testing' ); ?>
 								</label>
-								<p class="description">Excluded users always see the real homepage and aren't counted in the tallies, but get an admin bar link to preview the alternate test if it's active. This is ignored -- everyone is redirected, including excluded roles -- when the split is set to 100%.</p>
+								<p class="description"><?php esc_html_e( "Excluded users always see the real homepage and aren't counted in the tallies, but get an admin bar link to preview the alternate test if it's active. This is ignored -- everyone is redirected, including excluded roles -- when the split is set to 100%.", 'bol-split-testing' ); ?></p>
 							</td>
 						</tr>
 					</table>
-					
+
 					<p class="submit">
-						<input type="submit" name="bol_save_settings" class="button button-primary" value="Save Settings" />
+						<input type="submit" name="bol_save_settings" class="button button-primary" value="<?php esc_attr_e( 'Save Settings', 'bol-split-testing' ); ?>" />
 					</p>
 				</form>
 			</div>
@@ -611,21 +642,21 @@ function bol_settings_page() {
 			<!-- Statistics Box -->
 			<div class="bol-box" style="flex: 1; min-width: 250px; background: #fff; padding: 20px; border: 1px solid #ccd0d4; border-radius: 4px; box-shadow: 0 1px 1px rgba(0,0,0,.04); display: flex; flex-direction: column; justify-content: space-between;">
 				<div>
-					<h2>Tracking Stats</h2>
-					<p class="description">Unique visitor assignments recorded during the active test.</p>
-					
+					<h2><?php esc_html_e( 'Tracking Stats', 'bol-split-testing' ); ?></h2>
+					<p class="description"><?php esc_html_e( 'Unique visitor assignments recorded during the active test.', 'bol-split-testing' ); ?></p>
+
 					<table class="widefat striped" style="margin-top: 15px; border: none;">
 						<tbody>
 							<tr>
-								<td style="padding: 10px; font-weight: bold;">Displays (Group A - Homepage):</td>
+								<td style="padding: 10px; font-weight: bold;"><?php esc_html_e( 'Displays (Group A - Homepage):', 'bol-split-testing' ); ?></td>
 								<td style="padding: 10px; text-align: right;"><?php echo esc_html( $displays ); ?> (<?php echo esc_html( $display_percent ); ?>%)</td>
 							</tr>
 							<tr>
-								<td style="padding: 10px; font-weight: bold;">Redirects (Group B - Payments):</td>
+								<td style="padding: 10px; font-weight: bold;"><?php esc_html_e( 'Redirects (Group B - Payments):', 'bol-split-testing' ); ?></td>
 								<td style="padding: 10px; text-align: right;"><?php echo esc_html( $redirects ); ?> (<?php echo esc_html( $redirect_percent ); ?>%)</td>
 							</tr>
 							<tr style="border-top: 2px solid #ccd0d4;">
-								<td style="padding: 10px; font-weight: bold;">Total Assignments:</td>
+								<td style="padding: 10px; font-weight: bold;"><?php esc_html_e( 'Total Assignments:', 'bol-split-testing' ); ?></td>
 								<td style="padding: 10px; text-align: right; font-weight: bold;"><?php echo esc_html( $total ); ?></td>
 							</tr>
 						</tbody>
@@ -633,20 +664,37 @@ function bol_settings_page() {
 				</div>
 
 				<div style="margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;">
-					<form method="post" action="" onsubmit="return confirm('Are you sure you want to reset all tracking statistics? This cannot be undone.');">
+					<form method="post" action="" onsubmit="return confirm('<?php echo esc_js( __( 'Are you sure you want to reset all tracking statistics? This cannot be undone.', 'bol-split-testing' ) ); ?>');">
 						<?php wp_nonce_field( 'bol_settings_nonce', 'bol_nonce' ); ?>
-						<input type="submit" name="bol_reset_stats" class="button button-secondary" style="color: #d63638; border-color: #d63638;" value="Reset Statistics" />
+						<input type="submit" name="bol_reset_stats" class="button button-secondary" style="color: #d63638; border-color: #d63638;" value="<?php esc_attr_e( 'Reset Statistics', 'bol-split-testing' ); ?>" />
 					</form>
 				</div>
 			</div>
 		</div>
 
 		<div style="margin-top: 30px; background: #FDE4D2; border-left: 4px solid #F4793A; padding: 15px; border-radius: 4px;">
-			<h3>Development & Operational Guidelines:</h3>
+			<h3><?php esc_html_e( 'Development & Operational Guidelines:', 'bol-split-testing' ); ?></h3>
 			<ul style="list-style-type: disc; margin-left: 20px;">
-				<li><strong>Search Bots Protected:</strong> Crawlers from Google, Bing, Yahoo, DuckDuckGo, and others are automatically served the homepage and never redirected or cookie-marked, protecting your SEO profile.</li>
-				<li><strong>Admin Exclusions:</strong> Logged-in administrators are allowed to browse the homepage without triggering the A/B test decision.</li>
-				<li><strong>Cookie Lifetime:</strong> The selection cookie is called <code>bol_landing_variant</code> and has a lifetime of 7 days, ensuring visitors maintain the same layout throughout the A/B test duration.</li>
+				<li>
+					<strong><?php esc_html_e( 'Search Bots Protected:', 'bol-split-testing' ); ?></strong>
+					<?php esc_html_e( 'Crawlers from Google, Bing, Yahoo, DuckDuckGo, and others are automatically served the homepage and never redirected or cookie-marked, protecting your SEO profile.', 'bol-split-testing' ); ?>
+				</li>
+				<li>
+					<strong><?php esc_html_e( 'Admin Exclusions:', 'bol-split-testing' ); ?></strong>
+					<?php esc_html_e( 'Logged-in administrators are allowed to browse the homepage without triggering the A/B test decision.', 'bol-split-testing' ); ?>
+				</li>
+				<li>
+					<strong><?php esc_html_e( 'Cookie Lifetime:', 'bol-split-testing' ); ?></strong>
+					<?php
+					echo wp_kses_post(
+						sprintf(
+							/* translators: %s: cookie name "bol_landing_variant" wrapped in <code> */
+							esc_html__( 'The selection cookie is called %s and has a lifetime of 7 days, ensuring visitors maintain the same layout throughout the A/B test duration.', 'bol-split-testing' ),
+							'<code>bol_landing_variant</code>'
+						)
+					);
+					?>
+				</li>
 			</ul>
 		</div>
 	</div>
@@ -659,8 +707,8 @@ function bol_settings_page() {
  */
 function bol_register_menu() {
 	add_management_page(
-		'BOL Split Testing Settings',
-		'BOL Split Testing',
+		__( 'BOL Split Testing Settings', 'bol-split-testing' ),
+		__( 'BOL Split Testing', 'bol-split-testing' ),
 		'edit_others_posts',
 		'bol-split-testing',
 		'bol_settings_page'
@@ -680,12 +728,22 @@ function bol_admin_enqueue_scripts( $hook ) {
 
 	wp_enqueue_style( 'bol-split-testing-admin', plugins_url( 'assets/css/admin.css', BOL_ST_FILE ), array(), BOL_ST_VERSION );
 
-	wp_enqueue_script( 'bol-split-testing-admin', plugins_url( 'assets/js/admin.js', BOL_ST_FILE ), array(), BOL_ST_VERSION, true );
+	wp_enqueue_script( 'bol-split-testing-admin', plugins_url( 'assets/js/admin.js', BOL_ST_FILE ), array( 'wp-i18n' ), BOL_ST_VERSION, true );
+	wp_set_script_translations( 'bol-split-testing-admin', 'bol-split-testing', plugin_dir_path( BOL_ST_FILE ) . 'languages' );
 	wp_localize_script(
 		'bol-split-testing-admin',
 		'bolAdminData',
 		array(
-			'siteTz' => wp_timezone()->getName(),
+			'siteTz'    => wp_timezone()->getName(),
+			'dayLabels' => array(
+				'sun' => __( 'Sun', 'bol-split-testing' ),
+				'mon' => __( 'Mon', 'bol-split-testing' ),
+				'tue' => __( 'Tue', 'bol-split-testing' ),
+				'wed' => __( 'Wed', 'bol-split-testing' ),
+				'thu' => __( 'Thu', 'bol-split-testing' ),
+				'fri' => __( 'Fri', 'bol-split-testing' ),
+				'sat' => __( 'Sat', 'bol-split-testing' ),
+			),
 		)
 	);
 }
@@ -712,10 +770,12 @@ function bol_admin_bar_menu( $wp_admin_bar ) {
 	$wp_admin_bar->add_node(
 		array(
 			'id'    => 'bol-split-testing',
-			'title' => sprintf( 'A/B Test: %d%% &rarr; Payments', $percentage ),
+			/* translators: %d: percentage of visitors currently redirected to the payments app */
+			'title' => sprintf( __( 'A/B Test: %d%% &rarr; Payments', 'bol-split-testing' ), $percentage ),
 			'href'  => esc_url( $target_url ),
 			'meta'  => array(
-				'title'  => sprintf( '%d%% of visitors are currently redirected to the payments app. Click to preview it.', $percentage ),
+				/* translators: %d: percentage of visitors currently redirected to the payments app */
+				'title'  => sprintf( __( '%d%% of visitors are currently redirected to the payments app. Click to preview it.', 'bol-split-testing' ), $percentage ),
 				'target' => '_blank',
 				'rel'    => 'noopener noreferrer',
 			),

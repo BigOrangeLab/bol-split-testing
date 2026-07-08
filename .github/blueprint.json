@@ -1,0 +1,24 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "BOL Split Testing",
+		"author": "George Stephanis / Big Orange Lab",
+		"description": "Try the BOL Split Testing plugin: A/B tests the homepage against an external URL and tracks display/redirect counts."
+	},
+	"landingPage": "/wp-admin/tools.php?page=bol-split-testing",
+	"preferredVersions": { "php": "8.3", "wp": "latest" },
+	"login": true,
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "git:directory",
+				"url": "https://github.com/BigOrangeLab/bol-split-testing",
+				"ref": "trunk",
+				"refType": "branch",
+				"path": "/"
+			},
+			"options": { "activate": true }
+		}
+	]
+}
