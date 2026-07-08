@@ -6,7 +6,7 @@ A single-file WordPress plugin that A/B tests the site homepage against an exter
 
 [**Try it live in WordPress Playground →**](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/BigOrangeLab/bol-split-testing/trunk/.github/blueprint.json) — no install required, spins up a disposable WordPress site with the plugin active.
 
-> **Note:** this link only works once `BigOrangeLab/bol-split-testing` is a public repository — Playground fetches the blueprint and the packaged plugin zip anonymously, and both currently 404 against a private repo.
+> **Note:** this link only works once `BigOrangeLab/bol-split-testing` is a public repository — Playground fetches the blueprint and clones the repo anonymously, and both currently 404 against a private repo.
 
 ## Branding
 

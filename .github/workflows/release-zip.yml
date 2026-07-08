@@ -1,0 +1,33 @@
+name: Build and attach release zip
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build plugin zip
+        run: npm run plugin-zip
+
+      - name: Attach zip to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: bol-split-testing.zip

@@ -12,8 +12,11 @@
 		{
 			"step": "installPlugin",
 			"pluginData": {
-				"resource": "url",
-				"url": "https://github.com/BigOrangeLab/bol-split-testing/releases/latest/download/bol-split-testing.zip"
+				"resource": "git:directory",
+				"url": "https://github.com/BigOrangeLab/bol-split-testing",
+				"ref": "trunk",
+				"refType": "branch",
+				"path": "/"
 			},
 			"options": { "activate": true }
 		}
