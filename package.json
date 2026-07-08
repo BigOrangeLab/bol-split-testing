@@ -5,11 +5,21 @@
     "private": true,
     "author": "George Stephanis / Big Orange Lab",
     "license": "GPL-2.0-or-later",
+    "files": [
+        "assets/css",
+        "assets/js",
+        "assets/*.svg",
+        "assets/*.png",
+        "languages",
+        "bol-split-testing.php",
+        "readme.txt"
+    ],
     "scripts": {
         "lint:js": "wp-scripts lint-js assets/js",
         "lint:css": "wp-scripts lint-style assets/css",
         "lint": "npm run lint:js && npm run lint:css",
-        "format": "wp-scripts format assets"
+        "format": "wp-scripts format assets",
+        "plugin-zip": "wp-scripts plugin-zip"
     },
     "devDependencies": {
         "@wordpress/scripts": "^30.0.0",
