@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BOL Split Testing
  * Description: A/B split testing tool to randomly route visitors between the WordPress homepage and the payments app, tracking results.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: George Stephanis / Big Orange Lab
  * License: GPL2
  * Text Domain: bol-split-testing
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BOL_ST_VERSION', '1.0.0' );
+define( 'BOL_ST_VERSION', '1.0.1' );
 define( 'BOL_ST_FILE', __FILE__ );
 
 /**
@@ -473,10 +473,10 @@ function bol_settings_page() {
 	$display_percent  = $total > 0 ? round( ( $displays / $total ) * 100, 1 ) : 0;
 	$redirect_percent = $total > 0 ? round( ( $redirects / $total ) * 100, 1 ) : 0;
 
-	$logo_url = plugins_url( 'assets/logo-lockup.svg', __FILE__ );
+	$logo_url = plugins_url( 'assets/plugin-icon.svg', __FILE__ );
 	?>
 	<div class="wrap bol-split-testing-wrap">
-		<h1><img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php esc_attr_e( 'BOL Split Testing', 'bol-split-testing' ); ?>" /></h1>
+		<h1><img src="<?php echo esc_url( $logo_url ); ?>" alt="" /> <?php esc_html_e( 'BOL Split Testing', 'bol-split-testing' ); ?></h1>
 		<p><?php esc_html_e( 'Configure the random landing redirect split test and view visitor routing statistics.', 'bol-split-testing' ); ?></p>
 
 		<div style="display: flex; gap: 20px; margin-top: 20px; flex-wrap: wrap;">
@@ -549,6 +549,7 @@ function bol_settings_page() {
 									<input type="time" id="bol_schedule_time_end" name="bol_schedule_time_end" value="<?php echo esc_attr( $schedule_time_end ); ?>" />
 									<span class="description"><?php esc_html_e( '(a start time later than the end time is treated as spanning midnight)', 'bol-split-testing' ); ?></span>
 								</p>
+								<p class="description" id="bol-time-tz-translation" style="display:none;"></p>
 
 								<p><strong><?php esc_html_e( 'Weekly Preview', 'bol-split-testing' ); ?></strong></p>
 								<div id="bol-calendar" style="display: flex; gap: 4px; max-width: 560px;"></div>
@@ -752,6 +753,8 @@ add_action( 'admin_enqueue_scripts', 'bol_admin_enqueue_scripts' );
 /**
  * Show Editors and above a toolbar summary of the split test on the homepage,
  * since they're bypassed from the test itself and never see a rolled variant.
+ * Also surfaces conditionally-enabled tests that are configured but currently
+ * outside their schedule window, since those are otherwise invisible to staff.
  *
  * @param WP_Admin_Bar $wp_admin_bar Core admin bar instance.
  */
@@ -760,22 +763,37 @@ function bol_admin_bar_menu( $wp_admin_bar ) {
 		return;
 	}
 
-	if ( ! bol_is_privileged_user() || ! bol_is_test_active() ) {
+	if ( ! bol_is_privileged_user() ) {
+		return;
+	}
+
+	$status = bol_get_status();
+	if ( 'disabled' === $status ) {
 		return;
 	}
 
 	$percentage = (int) get_option( 'bol_percentage', 50 );
 	$target_url = get_option( 'bol_target_url', 'https://payments.example.com' );
 
+	if ( bol_is_test_active() ) {
+		/* translators: %d: percentage of visitors currently redirected to the payments app */
+		$title = sprintf( __( 'A/B Test: %d%% &rarr; Payments', 'bol-split-testing' ), $percentage );
+		/* translators: %d: percentage of visitors currently redirected to the payments app */
+		$meta_title = sprintf( __( '%d%% of visitors are currently redirected to the payments app. Click to preview it.', 'bol-split-testing' ), $percentage );
+	} else {
+		// 'conditional' status, but outside the configured schedule window right now.
+		$title = __( 'A/B Test: Scheduled (inactive)', 'bol-split-testing' );
+		/* translators: %d: percentage of visitors that will be redirected once the schedule window reopens */
+		$meta_title = sprintf( __( 'Conditionally enabled at %d%%, but outside the configured schedule right now -- all visitors are seeing the homepage. Click to preview the payments app.', 'bol-split-testing' ), $percentage );
+	}
+
 	$wp_admin_bar->add_node(
 		array(
 			'id'    => 'bol-split-testing',
-			/* translators: %d: percentage of visitors currently redirected to the payments app */
-			'title' => sprintf( __( 'A/B Test: %d%% &rarr; Payments', 'bol-split-testing' ), $percentage ),
+			'title' => $title,
 			'href'  => esc_url( $target_url ),
 			'meta'  => array(
-				/* translators: %d: percentage of visitors currently redirected to the payments app */
-				'title'  => sprintf( __( '%d%% of visitors are currently redirected to the payments app. Click to preview it.', 'bol-split-testing' ), $percentage ),
+				'title'  => $meta_title,
 				'target' => '_blank',
 				'rel'    => 'noopener noreferrer',
 			),

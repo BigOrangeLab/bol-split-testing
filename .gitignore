@@ -1,3 +1,3 @@
-node_modules
+/node_modules
 /vendor
-/bol-split-testing.zip
+/*.zip

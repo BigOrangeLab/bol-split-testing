@@ -4,7 +4,7 @@ Tags: ab testing, split test, redirect, landing page
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 7.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -58,6 +58,9 @@ No. Logged-in users with the `manage_options` capability are always excluded fro
 The Client-side (JS Hybrid) method is recommended, as it works correctly with server-side page caching without any additional host configuration. Use the Server-side (PHP) method only if you've also configured a cache exclusion rule for the homepage.
 
 == Changelog ==
+
+= 1.0.1 =
+* Schedule settings: show the configured time-of-day window translated into the admin's browser timezone when it differs from the site's.
 
 = 1.0.0 =
 * Initial release.

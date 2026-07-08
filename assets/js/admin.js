@@ -32,6 +32,9 @@
 	);
 	const scheduleRow = document.getElementById( 'bol-schedule-row' );
 	const tzNotice = document.getElementById( 'bol-tz-mismatch-notice' );
+	const timeTzTranslation = document.getElementById(
+		'bol-time-tz-translation'
+	);
 	const dayCheckboxes = document.querySelectorAll( '.bol-schedule-day' );
 	const timeStartEl = document.getElementById( 'bol_schedule_time_start' );
 	const timeEndEl = document.getElementById( 'bol_schedule_time_end' );
@@ -52,25 +55,108 @@
 	} );
 
 	// Flag when the admin's own browser timezone differs from the site's configured timezone.
-	if ( tzNotice ) {
-		try {
-			const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-			if ( siteTz && browserTz && browserTz !== siteTz ) {
-				tzNotice.textContent = sprintf(
-					/* translators: %1$s: admin's browser timezone, %2$s: site's configured timezone */
-					__(
-						"Your browser is in %1$s; schedule times above are evaluated in the site's timezone, %2$s.",
-						'bol-split-testing'
-					),
-					browserTz,
-					siteTz
-				);
-				tzNotice.style.display = '';
-			}
-		} catch ( e ) {
-			// Intl unsupported -- skip the mismatch check.
-		}
+	let browserTz = '';
+	let tzMismatch = false;
+	try {
+		browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+		tzMismatch = !! ( siteTz && browserTz && browserTz !== siteTz );
+	} catch ( e ) {
+		// Intl unsupported -- skip the mismatch check.
 	}
+
+	if ( tzNotice && tzMismatch ) {
+		tzNotice.textContent = sprintf(
+			/* translators: %1$s: admin's browser timezone, %2$s: site's configured timezone */
+			__(
+				"Your browser is in %1$s; schedule times above are evaluated in the site's timezone, %2$s.",
+				'bol-split-testing'
+			),
+			browserTz,
+			siteTz
+		);
+		tzNotice.style.display = '';
+	}
+
+	// Converts a "HH:MM" wall-clock time in `tz` (evaluated against today's date) to the
+	// equivalent instant, expressed as a Date. Uses the standard Intl round-trip trick:
+	// format a guessed instant in `tz`, read the offset implied by the wall-clock result,
+	// then correct the guess by that offset. Accurate outside of the instant a DST
+	// transition itself occurs, which is fine for an informational helper string.
+	const siteTimeToInstant = function ( timeStr, tz ) {
+		const parts = timeStr.split( ':' );
+		const hour = parseInt( parts[ 0 ], 10 ) || 0;
+		const minute = parseInt( parts[ 1 ], 10 ) || 0;
+
+		const now = new Date();
+		const guess = Date.UTC(
+			now.getUTCFullYear(),
+			now.getUTCMonth(),
+			now.getUTCDate(),
+			hour,
+			minute
+		);
+
+		const fmt = new Intl.DateTimeFormat( 'en-US', {
+			timeZone: tz,
+			hourCycle: 'h23',
+			year: 'numeric',
+			month: '2-digit',
+			day: '2-digit',
+			hour: '2-digit',
+			minute: '2-digit',
+		} );
+		const map = {};
+		fmt.formatToParts( new Date( guess ) ).forEach( function ( p ) {
+			map[ p.type ] = p.value;
+		} );
+		const wallAsUtc = Date.UTC(
+			parseInt( map.year, 10 ),
+			parseInt( map.month, 10 ) - 1,
+			parseInt( map.day, 10 ),
+			parseInt( map.hour, 10 ),
+			parseInt( map.minute, 10 )
+		);
+		const offset = wallAsUtc - guess;
+
+		return new Date( guess - offset );
+	};
+
+	const formatBrowserTime = function ( instant ) {
+		return instant.toLocaleTimeString( [], {
+			hour: 'numeric',
+			minute: '2-digit',
+		} );
+	};
+
+	const updateTimeTranslation = function () {
+		if (
+			! timeTzTranslation ||
+			! tzMismatch ||
+			! timeStartEl ||
+			! timeEndEl
+		) {
+			return;
+		}
+
+		try {
+			const startInstant = siteTimeToInstant( timeStartEl.value, siteTz );
+			const endInstant = siteTimeToInstant( timeEndEl.value, siteTz );
+
+			timeTzTranslation.textContent = sprintf(
+				/* translators: %1$s: start time, %2$s: end time, both in the admin's browser timezone; %3$s: browser timezone name */
+				__(
+					"That's %1$s–%2$s in your browser's timezone (%3$s).",
+					'bol-split-testing'
+				),
+				formatBrowserTime( startInstant ),
+				formatBrowserTime( endInstant ),
+				browserTz
+			);
+			timeTzTranslation.style.display = '';
+		} catch ( e ) {
+			// Intl unsupported -- leave the translation hidden.
+		}
+	};
 
 	const minutesOf = function ( timeStr ) {
 		const parts = timeStr.split( ':' );
@@ -147,11 +233,14 @@
 	} );
 	if ( timeStartEl ) {
 		timeStartEl.addEventListener( 'input', renderCalendar );
+		timeStartEl.addEventListener( 'input', updateTimeTranslation );
 	}
 	if ( timeEndEl ) {
 		timeEndEl.addEventListener( 'input', renderCalendar );
+		timeEndEl.addEventListener( 'input', updateTimeTranslation );
 	}
 
 	toggleScheduleRow();
 	renderCalendar();
+	updateTimeTranslation();
 } )();
