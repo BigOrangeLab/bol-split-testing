@@ -39,6 +39,49 @@ The plugin supports two mutually exclusive routing strategies, selectable from t
 
 Both methods share the same decision logic (bypass checks, cookie name/lifetime, percentage roll) implemented independently in PHP and JS.
 
+## Decision flow
+
+Both routing methods walk through the same sequence of checks before ever touching the roll or the cookie. The PHP path (`bol_server_side_redirect()`) runs this on every request via `template_redirect`; the JS path (`bol_client_side_script()` + `assets/js/frontend.js`) runs the bypass checks in PHP at enqueue time (so bypassed visitors never even receive the script), then re-derives the rest in the browser against a page that may be cached indefinitely.
+
+```mermaid
+flowchart TD
+    A[Request to front-end homepage] --> B{Is test active?<br/>bol_is_test_active}
+    B -- No --> Z[Show normal homepage<br/>no cookie, no tracking]
+    B -- Yes --> C{Bypass query param<br/>present? e.g. ?bypass_ab=1}
+    C -- Yes --> Z
+    C -- No --> D{Privileged role bypass?<br/>bol_should_bypass_for_role<br/>Editor+, or Contributor+ if enabled<br/>skipped entirely at 100%}
+    D -- Yes --> Z
+    D -- No --> E{Known search bot UA?<br/>bol_is_search_bot}
+    E -- Yes --> Z
+    E -- No --> F{bol_landing_variant<br/>cookie already set?}
+    F -- "redirect" --> G[307 redirect to target URL<br/>no re-roll, no re-count]
+    F -- "keep" --> H[Show homepage<br/>no re-roll, no re-count]
+    F -- Not set --> I[Roll: random 0-99 < percentage?]
+    I -- Yes --> J[Set cookie = redirect, 7 days<br/>increment bol_count_redirects<br/>307 redirect to target URL]
+    I -- No --> K[Set cookie = keep, 7 days<br/>increment bol_count_displays<br/>show homepage]
+
+    subgraph PHP["Server-side PHP method"]
+        direction TB
+        P1[Everything above runs inline<br/>on template_redirect, every request]
+    end
+
+    subgraph JS["JS Hybrid method"]
+        direction TB
+        J1[B–E run in PHP at wp_enqueue_scripts<br/>bypassed visitors never get the script]
+        J2[bolFrontendData localized:<br/>percentage, target/track/redirect URLs, schedule]
+        J3[frontend.js re-checks schedule<br/>if Conditionally Enabled, then F-K<br/>in the browser, against a cached page]
+        J4[keep: fetch POST /track<br/>redirect: navigate to<br/>/redirect-and-track uncached REST route]
+        J1 --> J2 --> J3 --> J4
+    end
+```
+
+A few things the diagram compresses:
+
+- **"Is test active?"** folds in the tri-state `bol_status` option and, for "Conditionally Enabled," the full schedule check (date range, day-of-week, time-of-day window, evaluated in the site's timezone). For the JS Hybrid method this check is re-run **in the browser on every pageview** (see `isScheduleActive()` in `assets/js/frontend.js`), because the enqueued script itself lives on a page that may be served from cache — PHP can't be the one deciding "is now inside the window" once and bake that into the cached HTML.
+- **Bypassed visitors are never counted** — the display/redirect tallies only increment inside the roll step (`I`), so returning early at any of `B`–`E` skips tracking entirely.
+- **The cookie is the only state that persists a decision.** There's no server-side lookup keyed by IP or user — once `bol_landing_variant` is set to `redirect` or `keep`, that decision short-circuits everything downstream of `F` for the next 7 days, in both PHP and JS.
+- **PHP and JS intentionally duplicate this logic** rather than sharing code, since one runs server-side per-request and the other runs client-side against a cached response — see `CLAUDE.md` for why, and keep both in sync when changing the rules.
+
 ## Settings
 
 Configurable from **Tools → BOL Split Testing** in wp-admin:
