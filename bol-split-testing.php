@@ -479,9 +479,9 @@ function bol_settings_page() {
 		<h1><img src="<?php echo esc_url( $logo_url ); ?>" alt="" /> <?php esc_html_e( 'BOL Split Testing', 'bol-split-testing' ); ?></h1>
 		<p><?php esc_html_e( 'Configure the random landing redirect split test and view visitor routing statistics.', 'bol-split-testing' ); ?></p>
 
-		<div style="display: flex; gap: 20px; margin-top: 20px; flex-wrap: wrap;">
+		<div class="bol-flex-row">
 			<!-- Settings Form Box -->
-			<div class="bol-box" style="flex: 2; min-width: 300px; background: #fff; padding: 20px; border: 1px solid #ccd0d4; border-radius: 4px; box-shadow: 0 1px 1px rgba(0,0,0,.04);">
+			<div class="bol-box bol-box-primary">
 				<h2><?php esc_html_e( 'Configuration', 'bol-split-testing' ); ?></h2>
 				<form method="post" action="">
 					<?php wp_nonce_field( 'bol_settings_nonce', 'bol_nonce' ); ?>
@@ -517,16 +517,16 @@ function bol_settings_page() {
 								</p>
 								<p class="description" id="bol-tz-mismatch-notice" style="display:none; color:#D65A1F;"></p>
 
-								<table style="border-collapse: collapse; margin-bottom: 12px;">
+								<table class="bol-schedule-table">
 									<tr>
-										<td style="padding: 4px 8px 4px 0;"><label for="bol_schedule_start"><?php esc_html_e( 'Start Date / Time', 'bol-split-testing' ); ?></label></td>
-										<td style="padding: 4px 0;">
+										<td><label for="bol_schedule_start"><?php esc_html_e( 'Start Date / Time', 'bol-split-testing' ); ?></label></td>
+										<td>
 											<input type="datetime-local" id="bol_schedule_start" name="bol_schedule_start" value="<?php echo esc_attr( $schedule_start ); ?>" />
 										</td>
 									</tr>
 									<tr>
-										<td style="padding: 4px 8px 4px 0;"><label for="bol_schedule_end"><?php esc_html_e( 'End Date / Time', 'bol-split-testing' ); ?></label></td>
-										<td style="padding: 4px 0;">
+										<td><label for="bol_schedule_end"><?php esc_html_e( 'End Date / Time', 'bol-split-testing' ); ?></label></td>
+										<td>
 											<input type="datetime-local" id="bol_schedule_end" name="bol_schedule_end" value="<?php echo esc_attr( $schedule_end ); ?>" />
 										</td>
 									</tr>
@@ -552,7 +552,7 @@ function bol_settings_page() {
 								<p class="description" id="bol-time-tz-translation" style="display:none;"></p>
 
 								<p><strong><?php esc_html_e( 'Weekly Preview', 'bol-split-testing' ); ?></strong></p>
-								<div id="bol-calendar" style="display: flex; gap: 4px; max-width: 560px;"></div>
+								<div id="bol-calendar"></div>
 							</td>
 						</tr>
 						<tr valign="top">
@@ -588,7 +588,7 @@ function bol_settings_page() {
 											<em class="bol-recommended"><?php esc_html_e( 'Recommended', 'bol-split-testing' ); ?></em>
 										</strong>
 									</label><br />
-									<span class="description" style="margin-left: 20px; display: inline-block; margin-bottom: 12px; max-width: 500px;">
+									<span class="description bol-method-description">
 										<?php esc_html_e( 'Executes inline in the browser `<head>` immediately. Fully compatible with WP Engine server-side page caching. Bypasses database connection for returning visitors.', 'bol-split-testing' ); ?>
 									</span><br />
 
@@ -596,7 +596,7 @@ function bol_settings_page() {
 										<input type="radio" name="bol_method" value="php" <?php checked( 'php', $method ); ?> />
 										<strong><?php esc_html_e( 'Server-side (PHP)', 'bol-split-testing' ); ?></strong>
 									</label><br />
-									<span class="description" style="margin-left: 20px; display: inline-block; max-width: 500px;">
+									<span class="description bol-method-description">
 										<?php
 										echo wp_kses_post(
 											sprintf(
@@ -641,7 +641,7 @@ function bol_settings_page() {
 			</div>
 
 			<!-- Statistics Box -->
-			<div class="bol-box" style="flex: 1; min-width: 250px; background: #fff; padding: 20px; border: 1px solid #ccd0d4; border-radius: 4px; box-shadow: 0 1px 1px rgba(0,0,0,.04); display: flex; flex-direction: column; justify-content: space-between;">
+			<div class="bol-box bol-box-secondary">
 				<div>
 					<h2><?php esc_html_e( 'Tracking Stats', 'bol-split-testing' ); ?></h2>
 					<p class="description"><?php esc_html_e( 'Unique visitor assignments recorded during the active test.', 'bol-split-testing' ); ?></p>
