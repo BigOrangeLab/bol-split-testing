@@ -125,9 +125,27 @@
 			name + '=' + val + expires + '; path=/; SameSite=Lax; Secure';
 	};
 
+	// Runs an admin-configured custom JS snippet (e.g. a Pendo or GA4 event) synchronously,
+	// just before we navigate the browser away. Wrapped so a broken snippet can't block
+	// the redirect/tracking it's meant to accompany.
+	const runCustomJs = function ( code ) {
+		if ( ! code ) {
+			return;
+		}
+		try {
+			// eslint-disable-next-line no-new-func
+			new Function( code )();
+		} catch ( e ) {
+			// Swallow snippet errors -- redirect/tracking must still proceed.
+		}
+	};
+
 	const variant = getCookie( cookieName );
 
 	if ( variant === 'redirect' ) {
+		if ( data.redirectJsFireEvery ) {
+			runCustomJs( data.redirectJs );
+		}
 		window.location.replace( data.targetUrl );
 		return;
 	} else if ( variant === 'keep' ) {
@@ -139,11 +157,13 @@
 
 	if ( roll < data.percentage ) {
 		setCookie( cookieName, 'redirect', 7 );
+		runCustomJs( data.redirectJs );
 
 		// Redirect to the uncached REST route which updates the DB redirects statistic and then redirects to the target app
 		window.location.replace( data.redirectEndpoint );
 	} else {
 		setCookie( cookieName, 'keep', 7 );
+		runCustomJs( data.keepJs );
 
 		// Track background display asynchronously using fetch (with standard fallback)
 		if ( window.fetch ) {

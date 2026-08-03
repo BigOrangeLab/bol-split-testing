@@ -301,12 +301,15 @@ function bol_client_side_script() {
 		'bol-split-testing-frontend',
 		'bolFrontendData',
 		array(
-			'bypassParam'      => $bypass_param,
-			'targetUrl'        => $target_url,
-			'redirectEndpoint' => $redirect_url,
-			'trackUrl'         => $track_url,
-			'percentage'       => $percentage,
-			'schedule'         => $schedule,
+			'bypassParam'         => $bypass_param,
+			'targetUrl'           => $target_url,
+			'redirectEndpoint'    => $redirect_url,
+			'trackUrl'            => $track_url,
+			'percentage'          => $percentage,
+			'schedule'            => $schedule,
+			'redirectJs'          => get_option( 'bol_redirect_js', '' ),
+			'keepJs'              => get_option( 'bol_keep_js', '' ),
+			'redirectJsFireEvery' => 'every' === get_option( 'bol_redirect_js_fire', 'once' ),
 		)
 	);
 }
@@ -416,6 +419,13 @@ function bol_settings_page() {
 		$method               = isset( $_POST['bol_method'] ) ? sanitize_text_field( wp_unslash( $_POST['bol_method'] ) ) : 'js_hybrid';
 		$bypass_param         = isset( $_POST['bol_bypass_param'] ) ? sanitize_text_field( wp_unslash( $_POST['bol_bypass_param'] ) ) : 'bypass_ab';
 		$exclude_contributors = isset( $_POST['bol_exclude_contributors'] );
+		$valid_js_fire        = array( 'once', 'every' );
+		$redirect_js_fire     = isset( $_POST['bol_redirect_js_fire'] ) ? sanitize_text_field( wp_unslash( $_POST['bol_redirect_js_fire'] ) ) : 'once';
+		$redirect_js_fire     = in_array( $redirect_js_fire, $valid_js_fire, true ) ? $redirect_js_fire : 'once';
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Intentionally stored raw: these are admin-authored JS snippets (e.g. Pendo/GA4 events) executed verbatim in visitors' browsers via `new Function()`. Sanitizing would corrupt valid JS syntax. Gated behind the same edit_others_posts + nonce trust boundary as bol_target_url above; escaped via esc_textarea() on redisplay.
+		$redirect_js = isset( $_POST['bol_redirect_js'] ) ? wp_unslash( $_POST['bol_redirect_js'] ) : '';
+		$keep_js     = isset( $_POST['bol_keep_js'] ) ? wp_unslash( $_POST['bol_keep_js'] ) : '';
+		// phpcs:enable WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
 		update_option( 'bol_status', $status );
 		update_option( 'bol_schedule_start', $schedule_start );
@@ -428,6 +438,9 @@ function bol_settings_page() {
 		update_option( 'bol_method', $method );
 		update_option( 'bol_bypass_param', $bypass_param );
 		update_option( 'bol_exclude_contributors', $exclude_contributors );
+		update_option( 'bol_redirect_js', $redirect_js );
+		update_option( 'bol_keep_js', $keep_js );
+		update_option( 'bol_redirect_js_fire', $redirect_js_fire );
 
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved successfully.', 'bol-split-testing' ) . '</p></div>';
 	}
@@ -452,6 +465,9 @@ function bol_settings_page() {
 	$method               = get_option( 'bol_method', 'js_hybrid' );
 	$bypass_param         = get_option( 'bol_bypass_param', 'bypass_ab' );
 	$exclude_contributors = get_option( 'bol_exclude_contributors', false );
+	$redirect_js          = get_option( 'bol_redirect_js', '' );
+	$keep_js              = get_option( 'bol_keep_js', '' );
+	$redirect_js_fire     = get_option( 'bol_redirect_js_fire', 'once' );
 
 	$tz         = wp_timezone();
 	$tz_now     = new DateTime( 'now', $tz );
@@ -630,6 +646,41 @@ function bol_settings_page() {
 									<?php esc_html_e( 'Also exclude Contributors and Authors (not just Editors and above) from the split test', 'bol-split-testing' ); ?>
 								</label>
 								<p class="description"><?php esc_html_e( "Excluded users always see the real homepage and aren't counted in the tallies, but get an admin bar link to preview the alternate test if it's active. This is ignored -- everyone is redirected, including excluded roles -- when the split is set to 100%.", 'bol-split-testing' ); ?></p>
+							</td>
+						</tr>
+						<tr valign="top">
+							<th scope="row"><?php esc_html_e( 'Custom Tracking JavaScript', 'bol-split-testing' ); ?></th>
+							<td>
+								<p class="description">
+									<?php
+									echo wp_kses_post(
+										sprintf(
+											/* translators: %s: literal "Client-side (JS Hybrid)" method name wrapped in <strong> */
+											esc_html__( 'Only applies to the %s routing method above -- the Server-side (PHP) method redirects via a raw HTTP header before any JavaScript can run. Use this to fire third-party analytics events (e.g. a Pendo or GA4 "redirected" event) at the moment a visitor is routed.', 'bol-split-testing' ),
+											'<strong>' . esc_html__( 'Client-side (JS Hybrid)', 'bol-split-testing' ) . '</strong>'
+										)
+									);
+									?>
+								</p>
+
+								<p><label for="bol_redirect_js"><strong><?php esc_html_e( 'When redirected to the payments app (Group B)', 'bol-split-testing' ); ?></strong></label></p>
+								<textarea id="bol_redirect_js" name="bol_redirect_js" rows="4" class="large-text code" placeholder="pendo.track( 'User Redirected', {} );"><?php echo esc_textarea( $redirect_js ); ?></textarea>
+
+								<fieldset style="margin-top: 8px;">
+									<span class="description"><?php esc_html_e( 'Fire this on:', 'bol-split-testing' ); ?></span><br />
+									<label>
+										<input type="radio" name="bol_redirect_js_fire" value="once" <?php checked( 'once', $redirect_js_fire ); ?> />
+										<?php esc_html_e( 'Only the first time a visitor is assigned to redirect', 'bol-split-testing' ); ?>
+									</label><br />
+									<label>
+										<input type="radio" name="bol_redirect_js_fire" value="every" <?php checked( 'every', $redirect_js_fire ); ?> />
+										<?php esc_html_e( 'Every time a redirected visitor lands on the homepage (including repeat visits)', 'bol-split-testing' ); ?>
+									</label>
+								</fieldset>
+
+								<p style="margin-top: 16px;"><label for="bol_keep_js"><strong><?php esc_html_e( 'When kept on the homepage (Group A)', 'bol-split-testing' ); ?></strong></label></p>
+								<textarea id="bol_keep_js" name="bol_keep_js" rows="4" class="large-text code" placeholder="pendo.track( 'User Kept On Homepage', {} );"><?php echo esc_textarea( $keep_js ); ?></textarea>
+								<p class="description"><?php esc_html_e( 'Fires once, the first time a visitor is assigned to stay on the homepage.', 'bol-split-testing' ); ?></p>
 							</td>
 						</tr>
 					</table>
