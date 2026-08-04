@@ -26,7 +26,12 @@
 				} ),
 			} );
 
-			wp.codeEditor.initialize( id, settings );
+			const editor = wp.codeEditor.initialize( id, settings );
+			if ( id === 'bol_redirect_js' && editor && editor.codemirror ) {
+				editor.codemirror.on( 'change', function () {
+					toggleRedirectDelay();
+				} );
+			}
 		} );
 	}
 
@@ -56,8 +61,46 @@
 		}
 	};
 
+	function toggleRedirectDelay() {
+		const delayInput = document.getElementById( 'bol_redirect_delay' );
+		if ( ! delayInput ) {
+			return;
+		}
+
+		const redirectJsEl = document.getElementById( 'bol_redirect_js' );
+		const methodSelected = document.querySelector(
+			'input[name="bol_method"]:checked'
+		);
+		const isHybrid = methodSelected && 'js_hybrid' === methodSelected.value;
+
+		let hasCode = false;
+		if ( redirectJsEl ) {
+			const editorEl = redirectJsEl.nextSibling;
+			if (
+				editorEl &&
+				editorEl.classList &&
+				editorEl.classList.contains( 'CodeMirror' ) &&
+				editorEl.CodeMirror
+			) {
+				hasCode = !! editorEl.CodeMirror.getValue().trim();
+			} else {
+				hasCode = !! redirectJsEl.value.trim();
+			}
+		}
+
+		const canEditJs =
+			typeof bolAdminData !== 'undefined' && bolAdminData.canEditJs;
+
+		if ( canEditJs ) {
+			delayInput.disabled = ! ( isHybrid && hasCode );
+		}
+	}
+
 	methodRadios.forEach( function ( radio ) {
-		radio.addEventListener( 'change', toggleCustomJsRow );
+		radio.addEventListener( 'change', function () {
+			toggleCustomJsRow();
+			toggleRedirectDelay();
+		} );
 	} );
 
 	// Asynchronously fetch the site's homepage to inspect its Content-Security-Policy (CSP).
@@ -419,8 +462,14 @@
 		timeEndEl.addEventListener( 'input', updateTimeTranslation );
 	}
 
+	const redirectJsEl = document.getElementById( 'bol_redirect_js' );
+	if ( redirectJsEl ) {
+		redirectJsEl.addEventListener( 'input', toggleRedirectDelay );
+	}
+
 	toggleScheduleRow();
 	toggleCustomJsRow();
+	toggleRedirectDelay();
 	renderCalendar();
 	updateTimeTranslation();
 	checkHomepageCsp();

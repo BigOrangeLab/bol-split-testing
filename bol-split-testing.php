@@ -310,6 +310,7 @@ function bol_client_side_script() {
 			'redirectJs'          => get_option( 'bol_redirect_js', '' ),
 			'keepJs'              => get_option( 'bol_keep_js', '' ),
 			'redirectJsFireEvery' => 'every' === get_option( 'bol_redirect_js_fire', 'once' ),
+			'redirectDelay'       => (int) get_option( 'bol_redirect_delay', 250 ),
 		)
 	);
 }
@@ -422,6 +423,7 @@ function bol_settings_page() {
 		$valid_js_fire        = array( 'once', 'every' );
 		$redirect_js_fire     = isset( $_POST['bol_redirect_js_fire'] ) ? sanitize_text_field( wp_unslash( $_POST['bol_redirect_js_fire'] ) ) : 'once';
 		$redirect_js_fire     = in_array( $redirect_js_fire, $valid_js_fire, true ) ? $redirect_js_fire : 'once';
+		$redirect_delay       = isset( $_POST['bol_redirect_delay'] ) ? min( 5000, max( 0, (int) $_POST['bol_redirect_delay'] ) ) : 250;
 
 		// The custom JS fields require unfiltered_html specifically (not just edit_others_posts,
 		// which every Editor already passed to reach this form) since raw JS is stored and later
@@ -453,6 +455,7 @@ function bol_settings_page() {
 		update_option( 'bol_redirect_js', $redirect_js );
 		update_option( 'bol_keep_js', $keep_js );
 		update_option( 'bol_redirect_js_fire', $redirect_js_fire );
+		update_option( 'bol_redirect_delay', $redirect_delay );
 
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved successfully.', 'bol-split-testing' ) . '</p></div>';
 	}
@@ -480,6 +483,7 @@ function bol_settings_page() {
 	$redirect_js          = get_option( 'bol_redirect_js', '' );
 	$keep_js              = get_option( 'bol_keep_js', '' );
 	$redirect_js_fire     = get_option( 'bol_redirect_js_fire', 'once' );
+	$redirect_delay       = get_option( 'bol_redirect_delay', 250 );
 	$can_edit_js          = current_user_can( 'unfiltered_html' );
 
 	$tz         = wp_timezone();
@@ -696,6 +700,10 @@ function bol_settings_page() {
 									</label>
 								</fieldset>
 
+								<p style="margin-top: 16px;"><label for="bol_redirect_delay"><strong><?php esc_html_e( 'Redirection Delay (milliseconds)', 'bol-split-testing' ); ?></strong></label></p>
+								<input type="number" id="bol_redirect_delay" name="bol_redirect_delay" value="<?php echo (int) $redirect_delay; ?>" min="0" max="5000" class="small-text" <?php disabled( ! $can_edit_js ); ?> />
+								<p class="description"><?php esc_html_e( 'Delay redirection by this many milliseconds to allow tracking events to complete. Only applies if custom tracking JS is set above. Default: 250.', 'bol-split-testing' ); ?></p>
+
 								<p style="margin-top: 16px;"><label for="bol_keep_js"><strong><?php esc_html_e( 'When kept on the homepage (Group A)', 'bol-split-testing' ); ?></strong></label></p>
 								<textarea id="bol_keep_js" name="bol_keep_js" rows="4" class="large-text code" placeholder="gtag( 'event', 'ab_test_kept' );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $keep_js ); ?></textarea>
 								<p class="description"><?php esc_html_e( 'Fires once, the first time a visitor is assigned to stay on the homepage.', 'bol-split-testing' ); ?></p>
@@ -830,6 +838,7 @@ function bol_admin_enqueue_scripts( $hook ) {
 			),
 			'codeEditorSettings' => $code_editor_settings,
 			'homeUrl'            => home_url( '/' ),
+			'canEditJs'          => current_user_can( 'unfiltered_html' ),
 		)
 	);
 }

@@ -140,13 +140,26 @@
 		}
 	};
 
+	// Perform redirect either immediately or after a configurable delay to let custom tracking JS complete.
+	const redirectWithDelay = function ( targetUrl, hasExecutedCustomJs ) {
+		const delay = parseInt( data.redirectDelay, 10 );
+		if ( hasExecutedCustomJs && data.redirectJs && delay > 0 ) {
+			setTimeout( function () {
+				window.location.replace( targetUrl );
+			}, delay );
+		} else {
+			window.location.replace( targetUrl );
+		}
+	};
+
 	const variant = getCookie( cookieName );
 
 	if ( variant === 'redirect' ) {
+		const hasCodeRun = !! ( data.redirectJs && data.redirectJsFireEvery );
 		if ( data.redirectJsFireEvery ) {
 			runCustomJs( data.redirectJs );
 		}
-		window.location.replace( data.targetUrl );
+		redirectWithDelay( data.targetUrl, hasCodeRun );
 		return;
 	} else if ( variant === 'keep' ) {
 		return;
@@ -160,7 +173,7 @@
 		runCustomJs( data.redirectJs );
 
 		// Redirect to the uncached REST route which updates the DB redirects statistic and then redirects to the target app
-		window.location.replace( data.redirectEndpoint );
+		redirectWithDelay( data.redirectEndpoint, !! data.redirectJs );
 	} else {
 		setCookie( cookieName, 'keep', 7 );
 		runCustomJs( data.keepJs );
