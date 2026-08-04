@@ -895,3 +895,32 @@ function bol_admin_bar_menu( $wp_admin_bar ) {
 	);
 }
 add_action( 'admin_bar_menu', 'bol_admin_bar_menu', 100 );
+
+/**
+ * Register privacy policy suggestions for the plugin.
+ */
+function bol_add_privacy_policy_content() {
+	if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+		return;
+	}
+
+	$content = sprintf(
+		'<p>%s</p>',
+		sprintf(
+			/* translators: %s: cookie name "bol_landing_variant" wrapped in <code> */
+			esc_html__( 'This website utilizes the BOL Split Testing plugin to conduct A/B testing and optimize user experience. To ensure you receive a consistent layout, the plugin sets a local cookie on your browser named %s. This cookie holds no personally identifiable information (only the name of the layout variant you have been assigned, e.g., Group A or Group B) and persists for 7 days.', 'bol-split-testing' ),
+			'<code>bol_landing_variant</code>'
+		)
+	);
+	$content .= sprintf(
+		'<p>%s</p>',
+		esc_html__( 'Anonymous aggregate redirection and display tallies are logged to help us analyze the performance of our site layouts. No personal data is collected, stored, or shared during this process.', 'bol-split-testing' )
+	);
+
+	wp_add_privacy_policy_content(
+		__( 'BOL Split Testing', 'bol-split-testing' ),
+		wp_kses_post( $content )
+	);
+}
+add_action( 'admin_init', 'bol_add_privacy_policy_content' );
+
