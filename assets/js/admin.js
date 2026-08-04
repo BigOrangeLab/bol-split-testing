@@ -23,6 +23,7 @@
 				codemirror: Object.assign( {}, codeEditorSettings.codemirror, {
 					placeholder: el.getAttribute( 'placeholder' ) || '',
 					readOnly: el.disabled ? 'nocursor' : false,
+					viewportMargin: Infinity,
 				} ),
 			} );
 

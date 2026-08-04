@@ -155,6 +155,15 @@
 	font-style: italic;
 }
 
+.bol-split-testing-wrap .CodeMirror {
+	height: auto;
+}
+
+.bol-split-testing-wrap .CodeMirror-scroll {
+	min-height: 80px;
+	max-height: 330px;
+}
+
 .bol-split-testing-wrap #bol-custom-js-row.bol-row-inactive {
 	opacity: 0.5;
 }
