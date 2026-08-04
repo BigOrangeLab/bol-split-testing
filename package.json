@@ -1,6 +1,6 @@
 {
     "name": "bol-split-testing",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "description": "A/B split testing tool to randomly route visitors between the WordPress homepage and the payments app, tracking results.",
     "private": true,
     "author": "George Stephanis / Big Orange Lab",
