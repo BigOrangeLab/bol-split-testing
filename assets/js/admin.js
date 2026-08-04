@@ -1,4 +1,4 @@
-/* global bolAdminData */
+/* global bolAdminData, DOMParser */
 ( function () {
 	'use strict';
 
@@ -36,6 +36,7 @@
 		'input[name="bol_method"]'
 	);
 	const customJsRow = document.getElementById( 'bol-custom-js-row' );
+	let hasCspViolation = false;
 
 	const toggleCustomJsRow = function () {
 		const selected = document.querySelector(
@@ -47,11 +48,140 @@
 				! selected || 'js_hybrid' !== selected.value
 			);
 		}
+		const warningEl = document.getElementById( 'bol-csp-warning' );
+		if ( warningEl ) {
+			const isHybrid = selected && 'js_hybrid' === selected.value;
+			warningEl.style.display =
+				isHybrid && hasCspViolation ? 'block' : 'none';
+		}
 	};
 
 	methodRadios.forEach( function ( radio ) {
 		radio.addEventListener( 'change', toggleCustomJsRow );
 	} );
+
+	// Asynchronously fetch the site's homepage to inspect its Content-Security-Policy (CSP).
+	// Alerts the admin if a CSP blocks 'unsafe-eval' (which is required by the Client-side JS Hybrid routing's client-side tracking hooks).
+	const checkHomepageCsp = function () {
+		const warningEl = document.getElementById( 'bol-csp-warning' );
+		if (
+			! warningEl ||
+			typeof bolAdminData === 'undefined' ||
+			! bolAdminData.homeUrl
+		) {
+			return;
+		}
+
+		const isUnsafeEvalAllowed = function ( cspString ) {
+			const policies = cspString.split( ',' );
+			for ( let i = 0; i < policies.length; i++ ) {
+				const policy = policies[ i ];
+				const directives = policy.split( ';' );
+				let scriptSrcFound = false;
+				let defaultSrcFound = false;
+				let scriptSrcAllowsEval = false;
+				let defaultSrcAllowsEval = false;
+
+				for ( let j = 0; j < directives.length; j++ ) {
+					const dir = directives[ j ].trim();
+					const parts = dir.split( /\s+/ );
+					const name = parts[ 0 ].toLowerCase();
+					const values = parts.slice( 1 );
+
+					if ( name === 'script-src' ) {
+						scriptSrcFound = true;
+						const lowerValues = values.map( function ( v ) {
+							return v.toLowerCase();
+						} );
+						if ( lowerValues.indexOf( "'unsafe-eval'" ) !== -1 ) {
+							scriptSrcAllowsEval = true;
+						}
+					} else if ( name === 'default-src' ) {
+						defaultSrcFound = true;
+						const lowerValues = values.map( function ( v ) {
+							return v.toLowerCase();
+						} );
+						if ( lowerValues.indexOf( "'unsafe-eval'" ) !== -1 ) {
+							defaultSrcAllowsEval = true;
+						}
+					}
+				}
+
+				if ( scriptSrcFound && ! scriptSrcAllowsEval ) {
+					return false;
+				}
+				if (
+					! scriptSrcFound &&
+					defaultSrcFound &&
+					! defaultSrcAllowsEval
+				) {
+					return false;
+				}
+			}
+			return true;
+		};
+
+		const showCspWarning = function () {
+			hasCspViolation = true;
+			const p = warningEl.querySelector( 'p' );
+			if ( p ) {
+				p.textContent = __(
+					"Warning: A Content Security Policy (CSP) was detected on your homepage that appears to block 'unsafe-eval'. Since custom tracking snippets are executed using client-side eval, they may not run on your frontend homepage. Please add 'unsafe-eval' to your CSP's script-src directive to allow these snippets to execute.",
+					'bol-split-testing'
+				);
+			}
+			toggleCustomJsRow();
+		};
+
+		fetch( bolAdminData.homeUrl )
+			.then( function ( response ) {
+				const cspHeader = response.headers.get(
+					'content-security-policy'
+				);
+				if ( cspHeader ) {
+					if ( ! isUnsafeEvalAllowed( cspHeader ) ) {
+						showCspWarning();
+						return;
+					}
+				}
+				return response.text();
+			} )
+			.then( function ( htmlText ) {
+				if ( ! htmlText ) {
+					return;
+				}
+				try {
+					const parser = new DOMParser();
+					const doc = parser.parseFromString( htmlText, 'text/html' );
+					const metaCsp = doc.querySelector(
+						'meta[http-equiv="content-security-policy" i]'
+					);
+					if ( metaCsp ) {
+						const cspContent = metaCsp.getAttribute( 'content' );
+						if (
+							cspContent &&
+							! isUnsafeEvalAllowed( cspContent )
+						) {
+							showCspWarning();
+						}
+					}
+				} catch ( e ) {
+					const match = htmlText.match(
+						/<meta[^>]+http-equiv=["']content-security-policy["'][^>]+content=["']([^"']+)["']/i
+					);
+					if (
+						match &&
+						match[ 1 ] &&
+						! isUnsafeEvalAllowed( match[ 1 ] )
+					) {
+						showCspWarning();
+					}
+				}
+			} )
+			.catch( function () {
+				// Suppress network/parsing errors so the settings UI doesn't break
+			} );
+	};
 
 	const range = document.getElementById( 'bol_percentage_range' );
 	const number = document.getElementById( 'bol-percentage-number' );
@@ -290,6 +420,8 @@
 	}
 
 	toggleScheduleRow();
+	toggleCustomJsRow();
 	renderCalendar();
 	updateTimeTranslation();
+	checkHomepageCsp();
 } )();

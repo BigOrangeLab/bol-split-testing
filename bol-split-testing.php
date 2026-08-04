@@ -682,6 +682,7 @@ function bol_settings_page() {
 
 								<p><label for="bol_redirect_js"><strong><?php esc_html_e( 'When redirected to the payments app (Group B)', 'bol-split-testing' ); ?></strong></label></p>
 								<textarea id="bol_redirect_js" name="bol_redirect_js" rows="4" class="large-text code" placeholder="gtag( 'event', 'ab_test_redirected' );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $redirect_js ); ?></textarea>
+								<p class="description"><?php esc_html_e( 'Note: Since redirection occurs immediately, standard tracking requests may be aborted before completion. Use beacon-based APIs (e.g., navigator.sendBeacon() or fetch(..., { keepalive: true })) to ensure events are successfully recorded.', 'bol-split-testing' ); ?></p>
 
 								<fieldset style="margin-top: 8px;">
 									<span class="description"><?php esc_html_e( 'Fire this on:', 'bol-split-testing' ); ?></span><br />
@@ -698,6 +699,10 @@ function bol_settings_page() {
 								<p style="margin-top: 16px;"><label for="bol_keep_js"><strong><?php esc_html_e( 'When kept on the homepage (Group A)', 'bol-split-testing' ); ?></strong></label></p>
 								<textarea id="bol_keep_js" name="bol_keep_js" rows="4" class="large-text code" placeholder="gtag( 'event', 'ab_test_kept' );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $keep_js ); ?></textarea>
 								<p class="description"><?php esc_html_e( 'Fires once, the first time a visitor is assigned to stay on the homepage.', 'bol-split-testing' ); ?></p>
+
+								<div id="bol-csp-warning" class="notice notice-warning inline" style="display: none; margin-top: 12px; margin-left: 0; margin-right: 0;">
+									<p></p>
+								</div>
 							</td>
 						</tr>
 					</table>
@@ -824,6 +829,7 @@ function bol_admin_enqueue_scripts( $hook ) {
 				'sat' => __( 'Sat', 'bol-split-testing' ),
 			),
 			'codeEditorSettings' => $code_editor_settings,
+			'homeUrl'            => home_url( '/' ),
 		)
 	);
 }
