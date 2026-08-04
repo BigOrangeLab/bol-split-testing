@@ -686,7 +686,7 @@ function bol_settings_page() {
 
 								<p><label for="bol_redirect_js"><strong><?php esc_html_e( 'When redirected to the payments app (Group B)', 'bol-split-testing' ); ?></strong></label></p>
 								<textarea id="bol_redirect_js" name="bol_redirect_js" rows="4" class="large-text code" placeholder="gtag( 'event', 'ab_test_redirected' );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $redirect_js ); ?></textarea>
-								<p class="description"><?php esc_html_e( 'Note: Since redirection occurs immediately, standard tracking requests may be aborted before completion. Use beacon-based APIs (e.g., navigator.sendBeacon() or fetch(..., { keepalive: true })) to ensure events are successfully recorded.', 'bol-split-testing' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Note: Because redirection normally navigates the browser away immediately, standard tracking requests may be aborted before completion. Setting an adequate Redirection Delay below allows these requests to finish, or you can use beacon-based APIs (e.g., navigator.sendBeacon()) for instant redirects.', 'bol-split-testing' ); ?></p>
 
 								<fieldset style="margin-top: 8px;">
 									<span class="description"><?php esc_html_e( 'Fire this on:', 'bol-split-testing' ); ?></span><br />
@@ -702,7 +702,7 @@ function bol_settings_page() {
 
 								<p style="margin-top: 16px;"><label for="bol_redirect_delay"><strong><?php esc_html_e( 'Redirection Delay (milliseconds)', 'bol-split-testing' ); ?></strong></label></p>
 								<input type="number" id="bol_redirect_delay" name="bol_redirect_delay" value="<?php echo (int) $redirect_delay; ?>" min="0" max="5000" class="small-text" <?php disabled( ! $can_edit_js ); ?> />
-								<p class="description"><?php esc_html_e( 'Delay redirection by this many milliseconds to allow tracking events to complete. Only applies if custom tracking JS is set above. Default: 250.', 'bol-split-testing' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Delay redirection by this many milliseconds to give standard tracking scripts (which queue and dispatch requests asynchronously) enough time to complete. Only applies if custom tracking JS is set above. Set to 0 for instant redirection. Default: 250.', 'bol-split-testing' ); ?></p>
 
 								<p style="margin-top: 16px;"><label for="bol_keep_js"><strong><?php esc_html_e( 'When kept on the homepage (Group A)', 'bol-split-testing' ); ?></strong></label></p>
 								<textarea id="bol_keep_js" name="bol_keep_js" rows="4" class="large-text code" placeholder="gtag( 'event', 'ab_test_kept' );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $keep_js ); ?></textarea>
