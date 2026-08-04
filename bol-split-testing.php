@@ -422,10 +422,22 @@ function bol_settings_page() {
 		$valid_js_fire        = array( 'once', 'every' );
 		$redirect_js_fire     = isset( $_POST['bol_redirect_js_fire'] ) ? sanitize_text_field( wp_unslash( $_POST['bol_redirect_js_fire'] ) ) : 'once';
 		$redirect_js_fire     = in_array( $redirect_js_fire, $valid_js_fire, true ) ? $redirect_js_fire : 'once';
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Intentionally stored raw: these are admin-authored JS snippets (e.g. Pendo/GA4 events) executed verbatim in visitors' browsers via `new Function()`. Sanitizing would corrupt valid JS syntax. Gated behind the same edit_others_posts + nonce trust boundary as bol_target_url above; escaped via esc_textarea() on redisplay.
-		$redirect_js = isset( $_POST['bol_redirect_js'] ) ? wp_unslash( $_POST['bol_redirect_js'] ) : '';
-		$keep_js     = isset( $_POST['bol_keep_js'] ) ? wp_unslash( $_POST['bol_keep_js'] ) : '';
-		// phpcs:enable WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+		// The custom JS fields require unfiltered_html specifically (not just edit_others_posts,
+		// which every Editor already passed to reach this form) since raw JS is stored and later
+		// executed verbatim in every visitor's browser via `new Function()` -- the same trust
+		// boundary WordPress itself uses to decide who may save unsanitized script/HTML. Users
+		// without the capability simply can't change these two fields; everything else on the
+		// form still saves normally.
+		if ( current_user_can( 'unfiltered_html' ) ) {
+			// phpcs:disable WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Intentionally stored raw: these are admin-authored JS snippets (e.g. Google Analytics events) executed verbatim in visitors' browsers via `new Function()`. Sanitizing would corrupt valid JS syntax. Gated behind the unfiltered_html capability check above, in addition to the edit_others_posts + nonce trust boundary shared with bol_target_url; escaped via esc_textarea() on redisplay.
+			$redirect_js = isset( $_POST['bol_redirect_js'] ) ? wp_unslash( $_POST['bol_redirect_js'] ) : '';
+			$keep_js     = isset( $_POST['bol_keep_js'] ) ? wp_unslash( $_POST['bol_keep_js'] ) : '';
+			// phpcs:enable WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		} else {
+			$redirect_js = get_option( 'bol_redirect_js', '' );
+			$keep_js     = get_option( 'bol_keep_js', '' );
+		}
 
 		update_option( 'bol_status', $status );
 		update_option( 'bol_schedule_start', $schedule_start );
@@ -468,6 +480,7 @@ function bol_settings_page() {
 	$redirect_js          = get_option( 'bol_redirect_js', '' );
 	$keep_js              = get_option( 'bol_keep_js', '' );
 	$redirect_js_fire     = get_option( 'bol_redirect_js_fire', 'once' );
+	$can_edit_js          = current_user_can( 'unfiltered_html' );
 
 	$tz         = wp_timezone();
 	$tz_now     = new DateTime( 'now', $tz );
@@ -648,7 +661,7 @@ function bol_settings_page() {
 								<p class="description"><?php esc_html_e( "Excluded users always see the real homepage and aren't counted in the tallies, but get an admin bar link to preview the alternate test if it's active. This is ignored -- everyone is redirected, including excluded roles -- when the split is set to 100%.", 'bol-split-testing' ); ?></p>
 							</td>
 						</tr>
-						<tr valign="top">
+						<tr valign="top" id="bol-custom-js-row" class="<?php echo ( 'js_hybrid' !== $method ) ? 'bol-row-inactive' : ''; ?>">
 							<th scope="row"><?php esc_html_e( 'Custom Tracking JavaScript', 'bol-split-testing' ); ?></th>
 							<td>
 								<p class="description">
@@ -656,30 +669,34 @@ function bol_settings_page() {
 									echo wp_kses_post(
 										sprintf(
 											/* translators: %s: literal "Client-side (JS Hybrid)" method name wrapped in <strong> */
-											esc_html__( 'Only applies to the %s routing method above -- the Server-side (PHP) method redirects via a raw HTTP header before any JavaScript can run. Use this to fire third-party analytics events (e.g. a Pendo or GA4 "redirected" event) at the moment a visitor is routed.', 'bol-split-testing' ),
+											esc_html__( 'Only applies to the %s routing method above -- the Server-side (PHP) method redirects via a raw HTTP header before any JavaScript can run. Use this to fire third-party analytics events (e.g. a GA4 "redirected" event) at the moment a visitor is routed.', 'bol-split-testing' ),
 											'<strong>' . esc_html__( 'Client-side (JS Hybrid)', 'bol-split-testing' ) . '</strong>'
 										)
 									);
 									?>
 								</p>
 
+								<?php if ( ! $can_edit_js ) : ?>
+									<p class="description"><em><?php esc_html_e( 'Editing these fields requires the unfiltered_html capability, since the JavaScript entered here runs verbatim in every visitor\'s browser. Your account can view the currently saved snippets below but not change them.', 'bol-split-testing' ); ?></em></p>
+								<?php endif; ?>
+
 								<p><label for="bol_redirect_js"><strong><?php esc_html_e( 'When redirected to the payments app (Group B)', 'bol-split-testing' ); ?></strong></label></p>
-								<textarea id="bol_redirect_js" name="bol_redirect_js" rows="4" class="large-text code" placeholder="pendo.track( 'User Redirected', {} );"><?php echo esc_textarea( $redirect_js ); ?></textarea>
+								<textarea id="bol_redirect_js" name="bol_redirect_js" rows="4" class="large-text code" placeholder="gtag( 'event', 'ab_test_redirected' );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $redirect_js ); ?></textarea>
 
 								<fieldset style="margin-top: 8px;">
 									<span class="description"><?php esc_html_e( 'Fire this on:', 'bol-split-testing' ); ?></span><br />
 									<label>
-										<input type="radio" name="bol_redirect_js_fire" value="once" <?php checked( 'once', $redirect_js_fire ); ?> />
+										<input type="radio" name="bol_redirect_js_fire" value="once" <?php checked( 'once', $redirect_js_fire ); ?> <?php disabled( ! $can_edit_js ); ?> />
 										<?php esc_html_e( 'Only the first time a visitor is assigned to redirect', 'bol-split-testing' ); ?>
 									</label><br />
 									<label>
-										<input type="radio" name="bol_redirect_js_fire" value="every" <?php checked( 'every', $redirect_js_fire ); ?> />
+										<input type="radio" name="bol_redirect_js_fire" value="every" <?php checked( 'every', $redirect_js_fire ); ?> <?php disabled( ! $can_edit_js ); ?> />
 										<?php esc_html_e( 'Every time a redirected visitor lands on the homepage (including repeat visits)', 'bol-split-testing' ); ?>
 									</label>
 								</fieldset>
 
 								<p style="margin-top: 16px;"><label for="bol_keep_js"><strong><?php esc_html_e( 'When kept on the homepage (Group A)', 'bol-split-testing' ); ?></strong></label></p>
-								<textarea id="bol_keep_js" name="bol_keep_js" rows="4" class="large-text code" placeholder="pendo.track( 'User Kept On Homepage', {} );"><?php echo esc_textarea( $keep_js ); ?></textarea>
+								<textarea id="bol_keep_js" name="bol_keep_js" rows="4" class="large-text code" placeholder="gtag( 'event', 'ab_test_kept' );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $keep_js ); ?></textarea>
 								<p class="description"><?php esc_html_e( 'Fires once, the first time a visitor is assigned to stay on the homepage.', 'bol-split-testing' ); ?></p>
 							</td>
 						</tr>
@@ -780,14 +797,24 @@ function bol_admin_enqueue_scripts( $hook ) {
 
 	wp_enqueue_style( 'bol-split-testing-admin', plugins_url( 'assets/css/admin.css', BOL_ST_FILE ), array(), BOL_ST_VERSION );
 
-	wp_enqueue_script( 'bol-split-testing-admin', plugins_url( 'assets/js/admin.js', BOL_ST_FILE ), array( 'wp-i18n' ), BOL_ST_VERSION, true );
+	// Adds CodeMirror syntax highlighting to the custom tracking JS textareas below. Returns
+	// false if the user has disabled syntax highlighting in their profile, in which case the
+	// fields simply remain plain textareas -- no separate fallback needed.
+	$code_editor_settings = wp_enqueue_code_editor( array( 'type' => 'text/javascript' ) );
+
+	$admin_js_deps = array( 'wp-i18n' );
+	if ( $code_editor_settings ) {
+		$admin_js_deps[] = 'code-editor';
+	}
+
+	wp_enqueue_script( 'bol-split-testing-admin', plugins_url( 'assets/js/admin.js', BOL_ST_FILE ), $admin_js_deps, BOL_ST_VERSION, true );
 	wp_set_script_translations( 'bol-split-testing-admin', 'bol-split-testing', plugin_dir_path( BOL_ST_FILE ) . 'languages' );
 	wp_localize_script(
 		'bol-split-testing-admin',
 		'bolAdminData',
 		array(
-			'siteTz'    => wp_timezone()->getName(),
-			'dayLabels' => array(
+			'siteTz'             => wp_timezone()->getName(),
+			'dayLabels'          => array(
 				'sun' => __( 'Sun', 'bol-split-testing' ),
 				'mon' => __( 'Mon', 'bol-split-testing' ),
 				'tue' => __( 'Tue', 'bol-split-testing' ),
@@ -796,6 +823,7 @@ function bol_admin_enqueue_scripts( $hook ) {
 				'fri' => __( 'Fri', 'bol-split-testing' ),
 				'sat' => __( 'Sat', 'bol-split-testing' ),
 			),
+			'codeEditorSettings' => $code_editor_settings,
 		)
 	);
 }

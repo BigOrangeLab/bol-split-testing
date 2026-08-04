@@ -149,3 +149,18 @@
 	right: 0;
 	background: #f4793a;
 }
+
+.bol-split-testing-wrap .CodeMirror-placeholder {
+	color: #aaa !important;
+	font-style: italic;
+}
+
+.bol-split-testing-wrap #bol-custom-js-row.bol-row-inactive {
+	opacity: 0.5;
+}
+
+.bol-split-testing-wrap #bol-custom-js-row.bol-row-inactive textarea,
+.bol-split-testing-wrap #bol-custom-js-row.bol-row-inactive .CodeMirror,
+.bol-split-testing-wrap #bol-custom-js-row.bol-row-inactive fieldset {
+	pointer-events: none;
+}

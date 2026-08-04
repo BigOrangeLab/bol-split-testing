@@ -4,6 +4,55 @@
 
 	const { __, sprintf } = wp.i18n;
 
+	// Upgrade the custom tracking JS textareas to CodeMirror editors, when available.
+	// wp.codeEditor.initialize() keeps the underlying <textarea> in sync on change, so
+	// regular form submission continues to work with no other changes needed.
+	const codeEditorSettings =
+		( typeof bolAdminData !== 'undefined' &&
+			bolAdminData.codeEditorSettings ) ||
+		false;
+
+	if ( codeEditorSettings && wp.codeEditor ) {
+		[ 'bol_redirect_js', 'bol_keep_js' ].forEach( function ( id ) {
+			const el = document.getElementById( id );
+			if ( ! el ) {
+				return;
+			}
+
+			const settings = Object.assign( {}, codeEditorSettings, {
+				codemirror: Object.assign( {}, codeEditorSettings.codemirror, {
+					placeholder: el.getAttribute( 'placeholder' ) || '',
+					readOnly: el.disabled ? 'nocursor' : false,
+				} ),
+			} );
+
+			wp.codeEditor.initialize( id, settings );
+		} );
+	}
+
+	// Grey out the JS-hybrid-only tracking JS row when Server-side (PHP) routing is selected --
+	// the fields still submit normally either way, this is purely a visual cue.
+	const methodRadios = document.querySelectorAll(
+		'input[name="bol_method"]'
+	);
+	const customJsRow = document.getElementById( 'bol-custom-js-row' );
+
+	const toggleCustomJsRow = function () {
+		const selected = document.querySelector(
+			'input[name="bol_method"]:checked'
+		);
+		if ( customJsRow ) {
+			customJsRow.classList.toggle(
+				'bol-row-inactive',
+				! selected || 'js_hybrid' !== selected.value
+			);
+		}
+	};
+
+	methodRadios.forEach( function ( radio ) {
+		radio.addEventListener( 'change', toggleCustomJsRow );
+	} );
+
 	const range = document.getElementById( 'bol_percentage_range' );
 	const number = document.getElementById( 'bol-percentage-number' );
 

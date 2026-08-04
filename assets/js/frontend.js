@@ -125,7 +125,7 @@
 			name + '=' + val + expires + '; path=/; SameSite=Lax; Secure';
 	};
 
-	// Runs an admin-configured custom JS snippet (e.g. a Pendo or GA4 event) synchronously,
+	// Runs an admin-configured custom JS snippet (e.g. a GA4 event) synchronously,
 	// just before we navigate the browser away. Wrapped so a broken snippet can't block
 	// the redirect/tracking it's meant to accompany.
 	const runCustomJs = function ( code ) {
