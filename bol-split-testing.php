@@ -301,12 +301,16 @@ function bol_client_side_script() {
 		'bol-split-testing-frontend',
 		'bolFrontendData',
 		array(
-			'bypassParam'      => $bypass_param,
-			'targetUrl'        => $target_url,
-			'redirectEndpoint' => $redirect_url,
-			'trackUrl'         => $track_url,
-			'percentage'       => $percentage,
-			'schedule'         => $schedule,
+			'bypassParam'         => $bypass_param,
+			'targetUrl'           => $target_url,
+			'redirectEndpoint'    => $redirect_url,
+			'trackUrl'            => $track_url,
+			'percentage'          => $percentage,
+			'schedule'            => $schedule,
+			'redirectJs'          => get_option( 'bol_redirect_js', '' ),
+			'keepJs'              => get_option( 'bol_keep_js', '' ),
+			'redirectJsFireEvery' => 'every' === get_option( 'bol_redirect_js_fire', 'once' ),
+			'redirectDelay'       => (int) get_option( 'bol_redirect_delay', 250 ),
 		)
 	);
 }
@@ -416,6 +420,26 @@ function bol_settings_page() {
 		$method               = isset( $_POST['bol_method'] ) ? sanitize_text_field( wp_unslash( $_POST['bol_method'] ) ) : 'js_hybrid';
 		$bypass_param         = isset( $_POST['bol_bypass_param'] ) ? sanitize_text_field( wp_unslash( $_POST['bol_bypass_param'] ) ) : 'bypass_ab';
 		$exclude_contributors = isset( $_POST['bol_exclude_contributors'] );
+		$valid_js_fire        = array( 'once', 'every' );
+		$redirect_js_fire     = isset( $_POST['bol_redirect_js_fire'] ) ? sanitize_text_field( wp_unslash( $_POST['bol_redirect_js_fire'] ) ) : 'once';
+		$redirect_js_fire     = in_array( $redirect_js_fire, $valid_js_fire, true ) ? $redirect_js_fire : 'once';
+		$redirect_delay       = isset( $_POST['bol_redirect_delay'] ) ? min( 5000, max( 0, (int) $_POST['bol_redirect_delay'] ) ) : 250;
+
+		// The custom JS fields require unfiltered_html specifically (not just edit_others_posts,
+		// which every Editor already passed to reach this form) since raw JS is stored and later
+		// executed verbatim in every visitor's browser via `new Function()` -- the same trust
+		// boundary WordPress itself uses to decide who may save unsanitized script/HTML. Users
+		// without the capability simply can't change these two fields; everything else on the
+		// form still saves normally.
+		if ( current_user_can( 'unfiltered_html' ) ) {
+			// phpcs:disable WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Intentionally stored raw: these are admin-authored JS snippets (e.g. Google Analytics events) executed verbatim in visitors' browsers via `new Function()`. Sanitizing would corrupt valid JS syntax. Gated behind the unfiltered_html capability check above, in addition to the edit_others_posts + nonce trust boundary shared with bol_target_url; escaped via esc_textarea() on redisplay.
+			$redirect_js = isset( $_POST['bol_redirect_js'] ) ? wp_unslash( $_POST['bol_redirect_js'] ) : '';
+			$keep_js     = isset( $_POST['bol_keep_js'] ) ? wp_unslash( $_POST['bol_keep_js'] ) : '';
+			// phpcs:enable WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		} else {
+			$redirect_js = get_option( 'bol_redirect_js', '' );
+			$keep_js     = get_option( 'bol_keep_js', '' );
+		}
 
 		update_option( 'bol_status', $status );
 		update_option( 'bol_schedule_start', $schedule_start );
@@ -428,6 +452,10 @@ function bol_settings_page() {
 		update_option( 'bol_method', $method );
 		update_option( 'bol_bypass_param', $bypass_param );
 		update_option( 'bol_exclude_contributors', $exclude_contributors );
+		update_option( 'bol_redirect_js', $redirect_js );
+		update_option( 'bol_keep_js', $keep_js );
+		update_option( 'bol_redirect_js_fire', $redirect_js_fire );
+		update_option( 'bol_redirect_delay', $redirect_delay );
 
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved successfully.', 'bol-split-testing' ) . '</p></div>';
 	}
@@ -452,6 +480,11 @@ function bol_settings_page() {
 	$method               = get_option( 'bol_method', 'js_hybrid' );
 	$bypass_param         = get_option( 'bol_bypass_param', 'bypass_ab' );
 	$exclude_contributors = get_option( 'bol_exclude_contributors', false );
+	$redirect_js          = get_option( 'bol_redirect_js', '' );
+	$keep_js              = get_option( 'bol_keep_js', '' );
+	$redirect_js_fire     = get_option( 'bol_redirect_js_fire', 'once' );
+	$redirect_delay       = get_option( 'bol_redirect_delay', 250 );
+	$can_edit_js          = current_user_can( 'unfiltered_html' );
 
 	$tz         = wp_timezone();
 	$tz_now     = new DateTime( 'now', $tz );
@@ -632,6 +665,54 @@ function bol_settings_page() {
 								<p class="description"><?php esc_html_e( "Excluded users always see the real homepage and aren't counted in the tallies, but get an admin bar link to preview the alternate test if it's active. This is ignored -- everyone is redirected, including excluded roles -- when the split is set to 100%.", 'bol-split-testing' ); ?></p>
 							</td>
 						</tr>
+						<tr valign="top" id="bol-custom-js-row" class="<?php echo ( 'js_hybrid' !== $method ) ? 'bol-row-inactive' : ''; ?>">
+							<th scope="row"><?php esc_html_e( 'Custom Tracking JavaScript', 'bol-split-testing' ); ?></th>
+							<td>
+								<p class="description">
+									<?php
+									echo wp_kses_post(
+										sprintf(
+											/* translators: %s: literal "Client-side (JS Hybrid)" method name wrapped in <strong> */
+											esc_html__( 'Only applies to the %s routing method above -- the Server-side (PHP) method redirects via a raw HTTP header before any JavaScript can run. Use this to fire third-party analytics events (e.g. a GA4 "redirected" event) at the moment a visitor is routed.', 'bol-split-testing' ),
+											'<strong>' . esc_html__( 'Client-side (JS Hybrid)', 'bol-split-testing' ) . '</strong>'
+										)
+									);
+									?>
+								</p>
+
+								<?php if ( ! $can_edit_js ) : ?>
+									<p class="description"><em><?php esc_html_e( 'Editing these fields requires the unfiltered_html capability, since the JavaScript entered here runs verbatim in every visitor\'s browser. Your account can view the currently saved snippets below but not change them.', 'bol-split-testing' ); ?></em></p>
+								<?php endif; ?>
+
+								<p><label for="bol_redirect_js"><strong><?php esc_html_e( 'When redirected to the payments app (Group B)', 'bol-split-testing' ); ?></strong></label></p>
+								<textarea id="bol_redirect_js" name="bol_redirect_js" rows="4" class="large-text code" placeholder="gtag( 'event', 'ab_test_redirected' );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $redirect_js ); ?></textarea>
+								<p class="description"><?php esc_html_e( 'Note: Because redirection normally navigates the browser away immediately, standard tracking requests may be aborted before completion. Setting an adequate Redirection Delay below allows these requests to finish, or you can use beacon-based APIs (e.g., navigator.sendBeacon()) for instant redirects.', 'bol-split-testing' ); ?></p>
+
+								<fieldset style="margin-top: 8px;">
+									<span class="description"><?php esc_html_e( 'Fire this on:', 'bol-split-testing' ); ?></span><br />
+									<label>
+										<input type="radio" name="bol_redirect_js_fire" value="once" <?php checked( 'once', $redirect_js_fire ); ?> <?php disabled( ! $can_edit_js ); ?> />
+										<?php esc_html_e( 'Only the first time a visitor is assigned to redirect', 'bol-split-testing' ); ?>
+									</label><br />
+									<label>
+										<input type="radio" name="bol_redirect_js_fire" value="every" <?php checked( 'every', $redirect_js_fire ); ?> <?php disabled( ! $can_edit_js ); ?> />
+										<?php esc_html_e( 'Every time a redirected visitor lands on the homepage (including repeat visits)', 'bol-split-testing' ); ?>
+									</label>
+								</fieldset>
+
+								<p style="margin-top: 16px;"><label for="bol_redirect_delay"><strong><?php esc_html_e( 'Redirection Delay (milliseconds)', 'bol-split-testing' ); ?></strong></label></p>
+								<input type="number" id="bol_redirect_delay" name="bol_redirect_delay" value="<?php echo (int) $redirect_delay; ?>" min="0" max="5000" class="small-text" <?php disabled( ! $can_edit_js ); ?> />
+								<p class="description"><?php esc_html_e( 'Delay redirection by this many milliseconds to give standard tracking scripts (which queue and dispatch requests asynchronously) enough time to complete. Only applies if custom tracking JS is set above. Set to 0 for instant redirection. Default: 250.', 'bol-split-testing' ); ?></p>
+
+								<p style="margin-top: 16px;"><label for="bol_keep_js"><strong><?php esc_html_e( 'When kept on the homepage (Group A)', 'bol-split-testing' ); ?></strong></label></p>
+								<textarea id="bol_keep_js" name="bol_keep_js" rows="4" class="large-text code" placeholder="gtag( 'event', 'ab_test_kept' );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $keep_js ); ?></textarea>
+								<p class="description"><?php esc_html_e( 'Fires once, the first time a visitor is assigned to stay on the homepage.', 'bol-split-testing' ); ?></p>
+
+								<div id="bol-csp-warning" class="notice notice-warning inline" style="display: none; margin-top: 12px; margin-left: 0; margin-right: 0;">
+									<p></p>
+								</div>
+							</td>
+						</tr>
 					</table>
 
 					<p class="submit">
@@ -729,14 +810,24 @@ function bol_admin_enqueue_scripts( $hook ) {
 
 	wp_enqueue_style( 'bol-split-testing-admin', plugins_url( 'assets/css/admin.css', BOL_ST_FILE ), array(), BOL_ST_VERSION );
 
-	wp_enqueue_script( 'bol-split-testing-admin', plugins_url( 'assets/js/admin.js', BOL_ST_FILE ), array( 'wp-i18n' ), BOL_ST_VERSION, true );
+	// Adds CodeMirror syntax highlighting to the custom tracking JS textareas below. Returns
+	// false if the user has disabled syntax highlighting in their profile, in which case the
+	// fields simply remain plain textareas -- no separate fallback needed.
+	$code_editor_settings = wp_enqueue_code_editor( array( 'type' => 'text/javascript' ) );
+
+	$admin_js_deps = array( 'wp-i18n' );
+	if ( $code_editor_settings ) {
+		$admin_js_deps[] = 'code-editor';
+	}
+
+	wp_enqueue_script( 'bol-split-testing-admin', plugins_url( 'assets/js/admin.js', BOL_ST_FILE ), $admin_js_deps, BOL_ST_VERSION, true );
 	wp_set_script_translations( 'bol-split-testing-admin', 'bol-split-testing', plugin_dir_path( BOL_ST_FILE ) . 'languages' );
 	wp_localize_script(
 		'bol-split-testing-admin',
 		'bolAdminData',
 		array(
-			'siteTz'    => wp_timezone()->getName(),
-			'dayLabels' => array(
+			'siteTz'             => wp_timezone()->getName(),
+			'dayLabels'          => array(
 				'sun' => __( 'Sun', 'bol-split-testing' ),
 				'mon' => __( 'Mon', 'bol-split-testing' ),
 				'tue' => __( 'Tue', 'bol-split-testing' ),
@@ -745,6 +836,9 @@ function bol_admin_enqueue_scripts( $hook ) {
 				'fri' => __( 'Fri', 'bol-split-testing' ),
 				'sat' => __( 'Sat', 'bol-split-testing' ),
 			),
+			'codeEditorSettings' => $code_editor_settings,
+			'homeUrl'            => home_url( '/' ),
+			'canEditJs'          => current_user_can( 'unfiltered_html' ),
 		)
 	);
 }
@@ -801,3 +895,32 @@ function bol_admin_bar_menu( $wp_admin_bar ) {
 	);
 }
 add_action( 'admin_bar_menu', 'bol_admin_bar_menu', 100 );
+
+/**
+ * Register privacy policy suggestions for the plugin.
+ */
+function bol_add_privacy_policy_content() {
+	if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+		return;
+	}
+
+	$content = sprintf(
+		'<p>%s</p>',
+		sprintf(
+			/* translators: %s: cookie name "bol_landing_variant" wrapped in <code> */
+			esc_html__( 'This website utilizes the BOL Split Testing plugin to conduct A/B testing and optimize user experience. To ensure you receive a consistent layout, the plugin sets a local cookie on your browser named %s. This cookie holds no personally identifiable information (only the name of the layout variant you have been assigned, e.g., Group A or Group B) and persists for 7 days.', 'bol-split-testing' ),
+			'<code>bol_landing_variant</code>'
+		)
+	);
+	$content .= sprintf(
+		'<p>%s</p>',
+		esc_html__( 'Anonymous aggregate redirection and display tallies are logged to help us analyze the performance of our site layouts. No personal data is collected, stored, or shared during this process.', 'bol-split-testing' )
+	);
+
+	wp_add_privacy_policy_content(
+		__( 'BOL Split Testing', 'bol-split-testing' ),
+		wp_kses_post( $content )
+	);
+}
+add_action( 'admin_init', 'bol_add_privacy_policy_content' );
+

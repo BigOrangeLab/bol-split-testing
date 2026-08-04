@@ -125,10 +125,41 @@
 			name + '=' + val + expires + '; path=/; SameSite=Lax; Secure';
 	};
 
+	// Runs an admin-configured custom JS snippet (e.g. a GA4 event) synchronously,
+	// just before we navigate the browser away. Wrapped so a broken snippet can't block
+	// the redirect/tracking it's meant to accompany.
+	const runCustomJs = function ( code ) {
+		if ( ! code ) {
+			return;
+		}
+		try {
+			// eslint-disable-next-line no-new-func
+			new Function( code )();
+		} catch ( e ) {
+			// Swallow snippet errors -- redirect/tracking must still proceed.
+		}
+	};
+
+	// Perform redirect either immediately or after a configurable delay to let custom tracking JS complete.
+	const redirectWithDelay = function ( targetUrl, hasExecutedCustomJs ) {
+		const delay = parseInt( data.redirectDelay, 10 );
+		if ( hasExecutedCustomJs && data.redirectJs && delay > 0 ) {
+			setTimeout( function () {
+				window.location.replace( targetUrl );
+			}, delay );
+		} else {
+			window.location.replace( targetUrl );
+		}
+	};
+
 	const variant = getCookie( cookieName );
 
 	if ( variant === 'redirect' ) {
-		window.location.replace( data.targetUrl );
+		const hasCodeRun = !! ( data.redirectJs && data.redirectJsFireEvery );
+		if ( data.redirectJsFireEvery ) {
+			runCustomJs( data.redirectJs );
+		}
+		redirectWithDelay( data.targetUrl, hasCodeRun );
 		return;
 	} else if ( variant === 'keep' ) {
 		return;
@@ -139,11 +170,13 @@
 
 	if ( roll < data.percentage ) {
 		setCookie( cookieName, 'redirect', 7 );
+		runCustomJs( data.redirectJs );
 
 		// Redirect to the uncached REST route which updates the DB redirects statistic and then redirects to the target app
-		window.location.replace( data.redirectEndpoint );
+		redirectWithDelay( data.redirectEndpoint, !! data.redirectJs );
 	} else {
 		setCookie( cookieName, 'keep', 7 );
+		runCustomJs( data.keepJs );
 
 		// Track background display asynchronously using fetch (with standard fallback)
 		if ( window.fetch ) {
