@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BOL Split Testing
  * Description: A/B split testing tool to randomly route visitors between the WordPress homepage and the payments app, tracking results.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: George Stephanis / Big Orange Lab
  * License: GPL2
  * Text Domain: bol-split-testing
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BOL_ST_VERSION', '1.0.1' );
+define( 'BOL_ST_VERSION', '1.0.2' );
 define( 'BOL_ST_FILE', __FILE__ );
 
 /**

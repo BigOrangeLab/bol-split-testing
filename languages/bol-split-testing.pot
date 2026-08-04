@@ -2,22 +2,23 @@
 # This file is distributed under the GPL2.
 msgid ""
 msgstr ""
-"Project-Id-Version: BOL Split Testing 1.0.1\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/payit-landing-split-test\n"
+"Project-Id-Version: BOL Split Testing 1.0.2\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bol-split-testing\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-07-08T19:15:47+00:00\n"
+"POT-Creation-Date: 2026-08-04T14:40:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.13.0-alpha-4549918\n"
 "X-Domain: bol-split-testing\n"
 
 #. Plugin Name of the plugin
 #: bol-split-testing.php
-#: bol-split-testing.php:479
-#: bol-split-testing.php:712
+#: bol-split-testing.php:512
+#: bol-split-testing.php:793
+#: bol-split-testing.php:921
 msgid "BOL Split Testing"
 msgstr ""
 
@@ -31,261 +32,339 @@ msgstr ""
 msgid "George Stephanis / Big Orange Lab"
 msgstr ""
 
-#: bol-split-testing.php:432
+#: bol-split-testing.php:460
 msgid "Settings saved successfully."
 msgstr ""
 
-#: bol-split-testing.php:439
+#: bol-split-testing.php:467
 msgid "Statistics have been reset."
 msgstr ""
 
-#: bol-split-testing.php:460
-#: bol-split-testing.php:740
+#: bol-split-testing.php:493
+#: bol-split-testing.php:831
 msgid "Sun"
 msgstr ""
 
-#: bol-split-testing.php:461
-#: bol-split-testing.php:741
+#: bol-split-testing.php:494
+#: bol-split-testing.php:832
 msgid "Mon"
 msgstr ""
 
-#: bol-split-testing.php:462
-#: bol-split-testing.php:742
+#: bol-split-testing.php:495
+#: bol-split-testing.php:833
 msgid "Tue"
 msgstr ""
 
-#: bol-split-testing.php:463
-#: bol-split-testing.php:743
+#: bol-split-testing.php:496
+#: bol-split-testing.php:834
 msgid "Wed"
 msgstr ""
 
-#: bol-split-testing.php:464
-#: bol-split-testing.php:744
+#: bol-split-testing.php:497
+#: bol-split-testing.php:835
 msgid "Thu"
 msgstr ""
 
-#: bol-split-testing.php:465
-#: bol-split-testing.php:745
+#: bol-split-testing.php:498
+#: bol-split-testing.php:836
 msgid "Fri"
 msgstr ""
 
-#: bol-split-testing.php:466
-#: bol-split-testing.php:746
+#: bol-split-testing.php:499
+#: bol-split-testing.php:837
 msgid "Sat"
 msgstr ""
 
-#: bol-split-testing.php:480
+#: bol-split-testing.php:513
 msgid "Configure the random landing redirect split test and view visitor routing statistics."
 msgstr ""
 
-#: bol-split-testing.php:485
+#: bol-split-testing.php:518
 msgid "Configuration"
 msgstr ""
 
-#: bol-split-testing.php:491
+#: bol-split-testing.php:524
 msgid "Enable Split Test"
 msgstr ""
 
-#: bol-split-testing.php:496
+#: bol-split-testing.php:529
 msgid "Disabled"
 msgstr ""
 
-#: bol-split-testing.php:500
+#: bol-split-testing.php:533
 msgid "Enabled"
 msgstr ""
 
-#: bol-split-testing.php:504
+#: bol-split-testing.php:537
 msgid "Conditionally Enabled"
 msgstr ""
 
-#: bol-split-testing.php:510
+#: bol-split-testing.php:543
 msgid "Schedule"
 msgstr ""
 
 #. translators: %s: site timezone label, e.g. "America/Denver (UTC-06:00)"
-#: bol-split-testing.php:515
+#: bol-split-testing.php:548
 #, php-format
 msgid "Times below are evaluated in the site's configured timezone: %s."
 msgstr ""
 
-#: bol-split-testing.php:522
+#: bol-split-testing.php:555
 msgid "Start Date / Time"
 msgstr ""
 
-#: bol-split-testing.php:528
+#: bol-split-testing.php:561
 msgid "End Date / Time"
 msgstr ""
 
-#: bol-split-testing.php:535
+#: bol-split-testing.php:568
 msgid "Active Days of the Week"
 msgstr ""
 
-#: bol-split-testing.php:545
+#: bol-split-testing.php:578
 msgid "Active Times of Day"
 msgstr ""
 
-#: bol-split-testing.php:548
+#: bol-split-testing.php:581
 msgid "to"
 msgstr ""
 
-#: bol-split-testing.php:550
+#: bol-split-testing.php:583
 msgid "(a start time later than the end time is treated as spanning midnight)"
 msgstr ""
 
-#: bol-split-testing.php:554
+#: bol-split-testing.php:587
 msgid "Weekly Preview"
 msgstr ""
 
-#: bol-split-testing.php:559
+#: bol-split-testing.php:592
 msgid "Redirect Target URL"
 msgstr ""
 
-#: bol-split-testing.php:562
+#: bol-split-testing.php:595
 msgid "Target payments destination page (Group B redirect landing spot)."
 msgstr ""
 
-#: bol-split-testing.php:566
+#: bol-split-testing.php:599
 msgid "Redirect Split Percentage"
 msgstr ""
 
-#: bol-split-testing.php:577
+#: bol-split-testing.php:610
 msgid "Percentage of visitors redirected to the payments target URL (Group B). Drag the slider or type a value in 1% increments (e.g. 50 for a 50/50 split)."
 msgstr ""
 
-#: bol-split-testing.php:581
+#: bol-split-testing.php:614
 msgid "Routing Method"
 msgstr ""
 
-#: bol-split-testing.php:587
+#: bol-split-testing.php:620
 msgid "Client-side (JS Hybrid) -"
 msgstr ""
 
-#: bol-split-testing.php:588
+#: bol-split-testing.php:621
 msgid "Recommended"
 msgstr ""
 
-#: bol-split-testing.php:592
+#: bol-split-testing.php:625
 msgid "Executes inline in the browser `<head>` immediately. Fully compatible with WP Engine server-side page caching. Bypasses database connection for returning visitors."
 msgstr ""
 
-#: bol-split-testing.php:597
+#: bol-split-testing.php:630
 msgid "Server-side (PHP)"
 msgstr ""
 
 #. translators: %s: literal homepage path "/" wrapped in <code>
-#: bol-split-testing.php:604
+#: bol-split-testing.php:637
 #, php-format
 msgid "Checks routing at the PHP layer. Requires requesting a WP Engine cache exclusion rule for the homepage %s, otherwise caching will deliver stale redirect actions."
 msgstr ""
 
-#: bol-split-testing.php:614
+#: bol-split-testing.php:647
 msgid "Bypass Query Parameter"
 msgstr ""
 
 #. translators: %s: example URL with the bypass query parameter applied
-#: bol-split-testing.php:620
+#: bol-split-testing.php:653
 #, php-format
 msgid "Query param key to bypass redirection and test the homepage (e.g. lets you access %s)."
 msgstr ""
 
-#: bol-split-testing.php:626
+#: bol-split-testing.php:659
 msgid "Exclude Logged-In Users"
 msgstr ""
 
-#: bol-split-testing.php:630
+#: bol-split-testing.php:663
 msgid "Also exclude Contributors and Authors (not just Editors and above) from the split test"
 msgstr ""
 
-#: bol-split-testing.php:632
+#: bol-split-testing.php:665
 msgid "Excluded users always see the real homepage and aren't counted in the tallies, but get an admin bar link to preview the alternate test if it's active. This is ignored -- everyone is redirected, including excluded roles -- when the split is set to 100%."
 msgstr ""
 
-#: bol-split-testing.php:638
-msgid "Save Settings"
+#: bol-split-testing.php:669
+msgid "Custom Tracking JavaScript"
 msgstr ""
 
-#: bol-split-testing.php:646
-msgid "Tracking Stats"
-msgstr ""
-
-#: bol-split-testing.php:647
-msgid "Unique visitor assignments recorded during the active test."
-msgstr ""
-
-#: bol-split-testing.php:652
-msgid "Displays (Group A - Homepage):"
-msgstr ""
-
-#: bol-split-testing.php:656
-msgid "Redirects (Group B - Payments):"
-msgstr ""
-
-#: bol-split-testing.php:660
-msgid "Total Assignments:"
-msgstr ""
-
-#: bol-split-testing.php:668
-msgid "Are you sure you want to reset all tracking statistics? This cannot be undone."
-msgstr ""
-
-#: bol-split-testing.php:670
-msgid "Reset Statistics"
+#. translators: %s: literal "Client-side (JS Hybrid)" method name wrapped in <strong>
+#: bol-split-testing.php:676
+#, php-format
+msgid "Only applies to the %s routing method above -- the Server-side (PHP) method redirects via a raw HTTP header before any JavaScript can run. Use this to fire third-party analytics events (e.g. a GA4 \"redirected\" event) at the moment a visitor is routed."
 msgstr ""
 
 #: bol-split-testing.php:677
-msgid "Development & Operational Guidelines:"
-msgstr ""
-
-#: bol-split-testing.php:680
-msgid "Search Bots Protected:"
-msgstr ""
-
-#: bol-split-testing.php:681
-msgid "Crawlers from Google, Bing, Yahoo, DuckDuckGo, and others are automatically served the homepage and never redirected or cookie-marked, protecting your SEO profile."
+msgid "Client-side (JS Hybrid)"
 msgstr ""
 
 #: bol-split-testing.php:684
+msgid "Editing these fields requires the unfiltered_html capability, since the JavaScript entered here runs verbatim in every visitor's browser. Your account can view the currently saved snippets below but not change them."
+msgstr ""
+
+#: bol-split-testing.php:687
+msgid "When redirected to the payments app (Group B)"
+msgstr ""
+
+#: bol-split-testing.php:689
+msgid "Note: Because redirection normally navigates the browser away immediately, standard tracking requests may be aborted before completion. Setting an adequate Redirection Delay below allows these requests to finish, or you can use beacon-based APIs (e.g., navigator.sendBeacon()) for instant redirects."
+msgstr ""
+
+#: bol-split-testing.php:692
+msgid "Fire this on:"
+msgstr ""
+
+#: bol-split-testing.php:695
+msgid "Only the first time a visitor is assigned to redirect"
+msgstr ""
+
+#: bol-split-testing.php:699
+msgid "Every time a redirected visitor lands on the homepage (including repeat visits)"
+msgstr ""
+
+#: bol-split-testing.php:703
+msgid "Redirection Delay (milliseconds)"
+msgstr ""
+
+#: bol-split-testing.php:705
+msgid "Delay redirection by this many milliseconds to give standard tracking scripts (which queue and dispatch requests asynchronously) enough time to complete. Only applies if custom tracking JS is set above. Set to 0 for instant redirection. Default: 250."
+msgstr ""
+
+#: bol-split-testing.php:707
+msgid "When kept on the homepage (Group A)"
+msgstr ""
+
+#: bol-split-testing.php:709
+msgid "Fires once, the first time a visitor is assigned to stay on the homepage."
+msgstr ""
+
+#: bol-split-testing.php:719
+msgid "Save Settings"
+msgstr ""
+
+#: bol-split-testing.php:727
+msgid "Tracking Stats"
+msgstr ""
+
+#: bol-split-testing.php:728
+msgid "Unique visitor assignments recorded during the active test."
+msgstr ""
+
+#: bol-split-testing.php:733
+msgid "Displays (Group A - Homepage):"
+msgstr ""
+
+#: bol-split-testing.php:737
+msgid "Redirects (Group B - Payments):"
+msgstr ""
+
+#: bol-split-testing.php:741
+msgid "Total Assignments:"
+msgstr ""
+
+#: bol-split-testing.php:749
+msgid "Are you sure you want to reset all tracking statistics? This cannot be undone."
+msgstr ""
+
+#: bol-split-testing.php:751
+msgid "Reset Statistics"
+msgstr ""
+
+#: bol-split-testing.php:758
+msgid "Development & Operational Guidelines:"
+msgstr ""
+
+#: bol-split-testing.php:761
+msgid "Search Bots Protected:"
+msgstr ""
+
+#: bol-split-testing.php:762
+msgid "Crawlers from Google, Bing, Yahoo, DuckDuckGo, and others are automatically served the homepage and never redirected or cookie-marked, protecting your SEO profile."
+msgstr ""
+
+#: bol-split-testing.php:765
 msgid "Admin Exclusions:"
 msgstr ""
 
-#: bol-split-testing.php:685
+#: bol-split-testing.php:766
 msgid "Logged-in administrators are allowed to browse the homepage without triggering the A/B test decision."
 msgstr ""
 
-#: bol-split-testing.php:688
+#: bol-split-testing.php:769
 msgid "Cookie Lifetime:"
 msgstr ""
 
 #. translators: %s: cookie name "bol_landing_variant" wrapped in <code>
-#: bol-split-testing.php:693
+#: bol-split-testing.php:774
 #, php-format
 msgid "The selection cookie is called %s and has a lifetime of 7 days, ensuring visitors maintain the same layout throughout the A/B test duration."
 msgstr ""
 
-#: bol-split-testing.php:711
+#: bol-split-testing.php:792
 msgid "BOL Split Testing Settings"
 msgstr ""
 
 #. translators: %d: percentage of visitors currently redirected to the payments app
-#: bol-split-testing.php:775
+#: bol-split-testing.php:874
 #, php-format
 msgid "A/B Test: %d%% &rarr; Payments"
 msgstr ""
 
 #. translators: %d: percentage of visitors currently redirected to the payments app
-#: bol-split-testing.php:779
+#: bol-split-testing.php:876
 #, php-format
 msgid "%d%% of visitors are currently redirected to the payments app. Click to preview it."
 msgstr ""
 
+#: bol-split-testing.php:879
+msgid "A/B Test: Scheduled (inactive)"
+msgstr ""
+
+#. translators: %d: percentage of visitors that will be redirected once the schedule window reopens
+#: bol-split-testing.php:881
+#, php-format
+msgid "Conditionally enabled at %d%%, but outside the configured schedule right now -- all visitors are seeing the homepage. Click to preview the payments app."
+msgstr ""
+
+#. translators: %s: cookie name "bol_landing_variant" wrapped in <code>
+#: bol-split-testing.php:911
+#, php-format
+msgid "This website utilizes the BOL Split Testing plugin to conduct A/B testing and optimize user experience. To ensure you receive a consistent layout, the plugin sets a local cookie on your browser named %s. This cookie holds no personally identifiable information (only the name of the layout variant you have been assigned, e.g., Group A or Group B) and persists for 7 days."
+msgstr ""
+
+#: bol-split-testing.php:917
+msgid "Anonymous aggregate redirection and display tallies are logged to help us analyze the performance of our site layouts. No personal data is collected, stored, or shared during this process."
+msgstr ""
+
+#: assets/js/admin.js:172
+msgid "Warning: A Content Security Policy (CSP) was detected on your homepage that appears to block 'unsafe-eval'. Since custom tracking snippets are executed using client-side eval, they may not run on your frontend homepage. Please add 'unsafe-eval' to your CSP's script-src directive to allow these snippets to execute."
+msgstr ""
+
 #. translators: %1$s: admin's browser timezone, %2$s: site's configured timezone
-#: assets/js/admin.js:70
+#: assets/js/admin.js:293
 #, js-format
 msgid "Your browser is in %1$s; schedule times above are evaluated in the site's timezone, %2$s."
 msgstr ""
 
 #. translators: %1$s: start time, %2$s: end time, both in the admin's browser timezone; %3$s: browser timezone name
-#: assets/js/admin.js:147
+#: assets/js/admin.js:370
 #, js-format
 msgid "That's %1$s–%2$s in your browser's timezone (%3$s)."
 msgstr ""
