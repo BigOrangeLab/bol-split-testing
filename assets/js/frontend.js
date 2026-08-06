@@ -132,6 +132,10 @@
 		if ( ! code ) {
 			return;
 		}
+		// This script prints before GTM's own snippet, so GTM hasn't created
+		// dataLayer yet. Guarantee it exists so a snippet's dataLayer.push()
+		// works regardless of script order.
+		window.dataLayer = window.dataLayer || [];
 		try {
 			// eslint-disable-next-line no-new-func
 			new Function( code )();
