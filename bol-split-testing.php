@@ -2,7 +2,7 @@
 /**
  * Plugin Name: BOL Split Testing
  * Description: A/B split testing tool to randomly route visitors between the WordPress homepage and the payments app, tracking results.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: George Stephanis / Big Orange Lab
  * License: GPL2
  * Text Domain: bol-split-testing
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BOL_ST_VERSION', '1.0.2' );
+define( 'BOL_ST_VERSION', '1.0.3' );
 define( 'BOL_ST_FILE', __FILE__ );
 
 /**
@@ -684,8 +684,10 @@ function bol_settings_page() {
 									<p class="description"><em><?php esc_html_e( 'Editing these fields requires the unfiltered_html capability, since the JavaScript entered here runs verbatim in every visitor\'s browser. Your account can view the currently saved snippets below but not change them.', 'bol-split-testing' ); ?></em></p>
 								<?php endif; ?>
 
+								<p class="description"><?php esc_html_e( 'If your site loads analytics through Google Tag Manager (a container ID like GTM-XXXXXXX), there is no global gtag() function available -- use dataLayer.push( { event: \'your_event_name\' } ) instead, then add a Custom Event trigger in GTM for that event name. This plugin guarantees window.dataLayer exists before your snippet runs. Only call gtag() directly if your site loads the standalone gtag.js library (a measurement ID like G-XXXXXXX) without Tag Manager.', 'bol-split-testing' ); ?></p>
+
 								<p><label for="bol_redirect_js"><strong><?php esc_html_e( 'When redirected to the payments app (Group B)', 'bol-split-testing' ); ?></strong></label></p>
-								<textarea id="bol_redirect_js" name="bol_redirect_js" rows="4" class="large-text code" placeholder="gtag( 'event', 'ab_test_redirected' );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $redirect_js ); ?></textarea>
+								<textarea id="bol_redirect_js" name="bol_redirect_js" rows="4" class="large-text code" placeholder="dataLayer.push( { event: 'ab_test_redirected' } );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $redirect_js ); ?></textarea>
 								<p class="description"><?php esc_html_e( 'Note: Because redirection normally navigates the browser away immediately, standard tracking requests may be aborted before completion. Setting an adequate Redirection Delay below allows these requests to finish, or you can use beacon-based APIs (e.g., navigator.sendBeacon()) for instant redirects.', 'bol-split-testing' ); ?></p>
 
 								<fieldset style="margin-top: 8px;">
@@ -705,7 +707,7 @@ function bol_settings_page() {
 								<p class="description"><?php esc_html_e( 'Delay redirection by this many milliseconds to give standard tracking scripts (which queue and dispatch requests asynchronously) enough time to complete. Only applies if custom tracking JS is set above. Set to 0 for instant redirection. Default: 250.', 'bol-split-testing' ); ?></p>
 
 								<p style="margin-top: 16px;"><label for="bol_keep_js"><strong><?php esc_html_e( 'When kept on the homepage (Group A)', 'bol-split-testing' ); ?></strong></label></p>
-								<textarea id="bol_keep_js" name="bol_keep_js" rows="4" class="large-text code" placeholder="gtag( 'event', 'ab_test_kept' );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $keep_js ); ?></textarea>
+								<textarea id="bol_keep_js" name="bol_keep_js" rows="4" class="large-text code" placeholder="dataLayer.push( { event: 'ab_test_kept' } );" <?php disabled( ! $can_edit_js ); ?>><?php echo esc_textarea( $keep_js ); ?></textarea>
 								<p class="description"><?php esc_html_e( 'Fires once, the first time a visitor is assigned to stay on the homepage.', 'bol-split-testing' ); ?></p>
 
 								<div id="bol-csp-warning" class="notice notice-warning inline" style="display: none; margin-top: 12px; margin-left: 0; margin-right: 0;">
